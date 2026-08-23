@@ -285,6 +285,18 @@
     font-style: italic; font-size: 1.15rem; line-height: 1.65;
     opacity: 0.9; margin-bottom: 2rem;
   }
+  /* the capstone reads as an inscription: measured lines, one voice */
+  .cap-p { max-width: 42rem; margin: 0 auto 1.6rem; line-height: 1.9; font-size: 1.05rem; }
+  .cap-note { font-style: italic; opacity: 0.55; }
+  /* prose and forms rest on a plaque: plain black behind the words, a gold line around them */
+  .plaque, form.apply, .portal-login {
+    background: #000;
+    border: 1px solid rgba(246, 231, 201, 0.6);
+    border-radius: 10px;
+    padding: 2rem 2.2rem;
+  }
+  .plaque > :last-child { margin-bottom: 0; }
+  @media (max-width: 560px) { .plaque, form.apply, .portal-login { padding: 1.4rem 1.1rem; } }
   .page-body p { line-height: 1.85; margin-bottom: 1.3rem; opacity: 0.78; }
   .page-nav {
     display: flex; justify-content: space-between;
@@ -310,11 +322,11 @@
   .member .m-status { font-style: italic; opacity: 0.6; font-size: 0.9rem; }
 
   .proj {
-    border: 2px solid rgba(246, 231, 201, 0.42);
+    border: 2px solid rgba(246, 231, 201, 0.6);
     border-radius: 6px;
     padding: 1.3rem 1.5rem;
     margin-bottom: 1.4rem;
-    background: rgba(0, 0, 0, 0.25);
+    background: #000;   /* the plaque law: plain black behind the words, gold around them */
     display: flex; gap: 1.3rem; align-items: flex-start;
     /* cards run 75% wider than the text column, centred */
     width: min(175%, 88vw);
@@ -747,47 +759,6 @@
 @supports (aspect-ratio: 4 / 3) {
   .la-canvas { height:auto; aspect-ratio:4 / 3; max-height:340px; }
 }
-/* Inbot's exhibit wears its notepaper: ruled lines, a red margin, pen blue ink */
-.ib-frame { border:1px solid #26418f; border-radius:14px; margin-top:1rem; padding:1rem 1.1rem 1.1rem 2.9rem;
-  background:
-    linear-gradient(90deg, transparent 2.1rem, rgba(214,106,106,.45) 2.1rem, rgba(214,106,106,.45) calc(2.1rem + 1px), transparent calc(2.1rem + 1px)),
-    repeating-linear-gradient(180deg, #fff, #fff 25px, #e4ecf6 26px);
-  font-family: Georgia, serif; color:#1d2a52; text-align:left; }
-.ib-head { display:flex; align-items:baseline; gap:.8rem; margin-bottom:.5rem; }
-.ib-head b { font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:1.05rem; }
-.ib-head span { font-size:.58rem; letter-spacing:.16em; text-transform:uppercase; color:#8a93ad; }
-.ib-row { display:flex; align-items:baseline; gap:.8rem; padding:.3rem 0; font-size:.86rem; transition:opacity .25s; }
-.ib-fade .ib-row { opacity:.12; }
-.ib-from { flex:0 0 6.8rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ib-subj { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ib-chip { flex:none; font-size:.55rem; letter-spacing:.14em; border:1px solid transparent; border-radius:3px;
-  padding:.14rem .45rem; opacity:0; transform:scale(1.3); transition:opacity .25s, transform .25s; }
-.ib-chip.on { opacity:1; transform:none; }
-.ib-c2 { background:#26418f; color:#fff; border-color:#26418f; }
-.ib-c1 { color:#26418f; border-color:#26418f; }
-.ib-c0 { color:#8a93ad; border-color:#c4cbdd; }
-.ib-brief { margin-top:.7rem; font-style:italic; font-size:.85rem; color:#41508a; min-height:1.3em; cursor:pointer; }
-/* Headzup's exhibit wears the amber of a nudge: pings, evidence, and the forgiving X */
-.hz-frame { background:#fffdf7; border:1px solid #b07a1e; border-radius:14px; margin-top:1rem; padding:1rem 1.1rem .7rem;
-  font-family:'Segoe UI',system-ui,sans-serif; color:#2a2416; text-align:left; }
-.hz-head { display:flex; align-items:center; gap:.55rem; margin-bottom:.65rem; }
-.hz-head b { font-size:1rem; }
-.hz-mark { width:9px; height:9px; border-radius:50%; background:#b07a1e; box-shadow:0 0 0 3px rgba(176,122,30,.22); flex:none; }
-.hz-count { margin-left:auto; font-size:.58rem; letter-spacing:.16em; text-transform:uppercase; color:#a08d63; }
-.hz-ping { display:flex; align-items:flex-start; gap:.7rem; background:#fff; border:1px solid #eadfc6; border-radius:10px;
-  padding:.55rem .7rem; margin-bottom:.5rem; }
-.hz-body { min-width:0; }
-.hz-body b { font-size:.72rem; letter-spacing:.08em; color:#b07a1e; margin-right:.6rem; }
-.hz-snip { font-style:italic; font-size:.85rem; }
-.hz-why { display:block; font-size:.78rem; color:#6b5f45; margin-top:.2rem; }
-.hz-x { margin-left:auto; flex:none; background:none; border:none; cursor:pointer; color:#a08d63; font-size:1.1rem; line-height:1; padding:.05rem .3rem; }
-.hz-x:hover { color:#2a2416; }
-.hz-undo { display:flex; align-items:center; justify-content:center; gap:.8rem; border:1px dashed #d9c89e; border-radius:10px;
-  padding:.42rem; margin-bottom:.5rem; font-size:.78rem; color:#a08d63; }
-.hz-undo button { background:none; border:1px solid #b07a1e; border-radius:999px; color:#b07a1e; cursor:pointer;
-  font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; padding:.25rem .8rem; }
-.hz-undo button:hover { background:#b07a1e; color:#fff; }
-.hz-rest { font-style:italic; font-size:.85rem; color:#a08d63; padding:.35rem 0 .5rem; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -833,128 +804,149 @@
   const I18N = {
     zh: {
       'name.who-we-are': '我们是谁', 'name.our-mission': '我们的使命', 'name.application': '申请',
-      'name.completed-projects': '已完成的项目', 'name.inbound-projects': '即将到来的项目', 'name.portal': '门户',
+      'name.completed-projects': '已完成的项目', 'name.inbound-projects': '进行中的项目', 'name.portal': '门户',
       'name.the-director': '主理人', 'name.the-executives': '执行团队', 'name.the-members': '成员',
       'name.our-beliefs': '我们的信念', 'name.our-outlook': '我们的展望', 'name.all': '全部',
       'name.corporate': '面向企业', 'name.developer': '面向开发者', 'name.lifestyle': '面向生活',
       'name.everyone': '面向一切', 'name.fun': '趣味之作',
       'desc.who-we-are': '一个由建造者与创造者组成的集体，拥抱新兴技术，在众多领域打造高品质的产品，并在未来到来之际彼此砥砺。',
-      'desc.our-mission': '当人类逐步走向技术奇点，我们的使命是拥抱新兴技术，在广阔的领域与空间中构建、打磨并发布高品质的产品。我们的信念围绕着对人工智能的接纳、成长与应用，以及它如何融入日常生活与历史的进程。',
+      'desc.our-mission': '我们尽早拥抱新兴技术，把它们变成人们真正能用的高品质产品。我们相信人工智能将重塑日常生活，而我们的工作，是让这场变化有用、审慎、值得信赖。',
+      'name.the-capstone': '拱顶石', 'desc.the-capstone': '一切工作最终通向的工作。',
+      'cap.p1': '每家公司都依赖着无处记载的知识：在双手里，在习惯里，在点击屏幕的先后顺序里。人离开时，它也随之离开。',
+      'cap.p2': 'Aeternum 正在建造一个系统：它在公司自己的机器上学习公司如何完成工作，并把这些知识写成人与 AI 都能吸收的形式。当公司决定引入 AI 时，AI 到来之际已经懂得这份工作。任何数据都不会离开大楼。',
+      'cap.p3': '拱顶石正在建造之中。它最初的基石已经摆在项目架上。',
       'desc.application': 'Aeternum 依邀请与申请而成长。请向我们展示你的做事方式与你建造过的作品；被接纳的成员将加入这个集体、它的门户与它的项目。',
       'desc.completed-projects': '已离开锻造场的作品。可通过网址、下载或购买获得。',
       'desc.inbound-projects': '仍在轨道上的作品：进度、目标与预计到来的时间。',
       'desc.portal': '成员的领地：聊天与信号。凭会员资格进入。',
       'ui.hint': '转动圆环，点击它的卫星', 'ui.orbit': '返回轨道', 'ui.coming': '敬请期待',
-      'ui.details': '详情', 'ui.close': '收起', 'ui.progress': '已完成 {n}%', 'ui.arriving': '，预计 {y} 到来',
-      'm.founder': '创始人兼主理人', 'm.exec': '执行席位现已开放', 'm.exec.s': '从成员中任命',
+      'ui.details': '详情', 'ui.close': '收起', 'ui.progress': '已完成 {n}%', 'ui.arriving': '，预计 {y} 到来',      'm.founder': '创始人兼主理人', 'm.exec': '执行席位现已开放', 'm.exec.s': '从成员中任命',
       'm.mem': '创始成员资格现已开放', 'm.mem.s': '请通过申请卫星提交申请',
     },
     hi: {
       'name.who-we-are': 'हम कौन हैं', 'name.our-mission': 'हमारा उद्देश्य', 'name.application': 'आवेदन',
-      'name.completed-projects': 'पूर्ण परियोजनाएँ', 'name.inbound-projects': 'आगामी परियोजनाएँ', 'name.portal': 'पोर्टल',
+      'name.completed-projects': 'पूर्ण परियोजनाएँ', 'name.inbound-projects': 'चालू परियोजनाएँ', 'name.portal': 'पोर्टल',
       'name.the-director': 'निदेशक', 'name.the-executives': 'कार्यकारी', 'name.the-members': 'सदस्य',
       'name.our-beliefs': 'हमारी मान्यताएँ', 'name.our-outlook': 'हमारा दृष्टिकोण', 'name.all': 'सभी',
       'name.corporate': 'कॉर्पोरेट के लिए', 'name.developer': 'डेवलपर्स के लिए', 'name.lifestyle': 'जीवनशैली के लिए',
       'name.everyone': 'सबके लिए', 'name.fun': 'मनोरंजन के लिए',
       'desc.who-we-are': 'बनाने वालों और रचनाकारों का एक समूह, जो उभरती तकनीकों को अपनाकर अनेक क्षेत्रों में उच्च गुणवत्ता के उत्पाद प्रस्तुत करता है, और भविष्य के आते समय परस्पर सजग रहता है।',
-      'desc.our-mission': 'मानवता जब तकनीकी सिंगुलैरिटी की ओर बढ़ रही है, हमारा उद्देश्य है उभरती तकनीकों को अपनाकर क्षेत्रों की एक विस्तृत श्रृंखला में उच्च गुणवत्ता के उत्पाद बनाना, निखारना और जारी करना। हमारा दर्शन कृत्रिम बुद्धिमत्ता की स्वीकृति, विकास और अनुप्रयोग पर केंद्रित है, और इस पर कि वह दैनिक जीवन और आगे के इतिहास में कैसे समाहित हो सकती है।',
+      'desc.our-mission': 'हम उभरती तकनीकों को जल्दी अपनाते हैं और उन्हें ऐसे उच्च गुणवत्ता के उत्पादों में बदलते हैं जिन्हें लोग सचमुच इस्तेमाल कर सकें। हमें विश्वास है कि कृत्रिम बुद्धिमत्ता दैनिक जीवन को नया रूप देगी, और हमारा काम है इस बदलाव को उपयोगी, सावधान और भरोसे योग्य बनाना।',
+      'name.the-capstone': 'शीर्ष शिला', 'desc.the-capstone': 'वह काम जिस तक बाक़ी सारे काम पहुँचते हैं।',
+      'cap.p1': 'हर कंपनी ऐसे ज्ञान पर चलती है जो कहीं लिखा नहीं है: हाथों में, आदतों में, स्क्रीन पर क्लिक करने के क्रम में। लोग जाते हैं तो वह भी चला जाता है।',
+      'cap.p2': 'Aeternum एक ऐसा तंत्र बना रहा है जो कंपनी की अपनी मशीनों पर सीखता है कि कंपनी अपना काम कैसे पूरा करती है, और उस ज्ञान को ऐसे रूपों में लिखता है जिन्हें मनुष्य और AI दोनों आत्मसात कर सकें। जब कंपनी AI लाने का निर्णय करती है, तो वह काम को पहले से जानता हुआ आता है। कुछ भी इमारत से बाहर नहीं जाता।',
+      'cap.p3': 'शीर्ष शिला अभी निर्माणाधीन है। इसके पहले पत्थर परियोजना की अलमारियों पर रखे हैं।',
       'desc.application': 'Aeternum निमंत्रण और आवेदन से बढ़ता है। हमें दिखाइए कि आप कैसे काम करते हैं और आपने क्या बनाया है; स्वीकृत सदस्य इस समूह, इसके पोर्टल और इसकी परियोजनाओं में शामिल होते हैं।',
       'desc.completed-projects': 'वह काम जो भट्ठी से निकल चुका है। URL, डाउनलोड या खरीद से उपलब्ध।',
       'desc.inbound-projects': 'वह काम जो अभी कक्षा में है: प्रगति, प्रयोजन और अपेक्षित आगमन।',
       'desc.portal': 'सदस्यों का आँगन: संवाद और संकेत। प्रवेश सदस्यता से।',
       'ui.hint': 'वलय को घुमाइए और उसके उपग्रहों पर क्लिक कीजिए', 'ui.orbit': 'कक्षा में लौटें', 'ui.coming': 'शीघ्र आ रहा है',
-      'ui.details': 'विवरण', 'ui.close': 'बंद करें', 'ui.progress': '{n}% पूर्ण', 'ui.arriving': ', आगमन {y}',
-      'm.founder': 'संस्थापक और निदेशक', 'm.exec': 'कार्यकारी पद खुले हैं', 'm.exec.s': 'सदस्यों में से नियुक्त',
+      'ui.details': 'विवरण', 'ui.close': 'बंद करें', 'ui.progress': '{n}% पूर्ण', 'ui.arriving': ', आगमन {y}',      'm.founder': 'संस्थापक और निदेशक', 'm.exec': 'कार्यकारी पद खुले हैं', 'm.exec.s': 'सदस्यों में से नियुक्त',
       'm.mem': 'संस्थापक सदस्यता खुली है', 'm.mem.s': 'आवेदन उपग्रह से आवेदन कीजिए',
     },
     es: {
       'name.who-we-are': 'Quiénes somos', 'name.our-mission': 'Nuestra misión', 'name.application': 'Solicitud',
-      'name.completed-projects': 'Proyectos terminados', 'name.inbound-projects': 'Proyectos en camino', 'name.portal': 'Portal',
+      'name.completed-projects': 'Proyectos terminados', 'name.inbound-projects': 'Proyectos en curso', 'name.portal': 'Portal',
       'name.the-director': 'La Dirección', 'name.the-executives': 'Los Ejecutivos', 'name.the-members': 'Los Miembros',
       'name.our-beliefs': 'Nuestras creencias', 'name.our-outlook': 'Nuestra visión', 'name.all': 'Todos',
       'name.corporate': 'Para empresas', 'name.developer': 'Para desarrolladores', 'name.lifestyle': 'Para el estilo de vida',
       'name.everyone': 'Para todo', 'name.fun': 'Para la diversión',
       'desc.who-we-are': 'Un colectivo de constructores y creadores que adopta tecnologías emergentes para lanzar productos de alta calidad en muchos campos, y cuyos miembros se mantienen alerta unos a otros mientras el futuro llega.',
-      'desc.our-mission': 'Mientras la humanidad se acerca a la singularidad tecnológica, nuestra misión es adoptar tecnologías emergentes para construir, refinar y lanzar productos de alta calidad en una amplia gama de campos y espacios. Nuestro ethos gira en torno a la aceptación, el crecimiento y la aplicación de la inteligencia artificial, y a cómo puede integrarse en la vida diaria y en el resto de la historia.',
+      'desc.our-mission': 'Adoptamos temprano las tecnologías emergentes y las convertimos en productos de alta calidad que la gente puede usar. Creemos que la inteligencia artificial transformará la vida diaria, y nuestro trabajo es hacer que ese cambio sea útil, cuidadoso y digno de confianza.',
+      'name.the-capstone': 'La Clave de Bóveda', 'desc.the-capstone': 'La obra a la que conducen todas las demás.',
+      'cap.p1': 'Toda empresa funciona sobre un saber que no está escrito en ninguna parte: en las manos, en los hábitos, en el orden en que se recorre una pantalla. Cuando la gente se va, se va con ella.',
+      'cap.p2': 'Aeternum construye un sistema que aprende cómo una empresa completa su trabajo, en las máquinas de la propia empresa, y escribe ese saber en formas que tanto las personas como la IA pueden absorber. Cuando la empresa decide incorporar IA, esta llega conociendo ya el trabajo. Nada sale del edificio.',
+      'cap.p3': 'La clave de bóveda está en construcción. Sus primeras piedras ya están en los estantes de proyectos.',
       'desc.application': 'Aeternum crece por invitación y por solicitud. Muéstranos cómo operas y qué has construido; los miembros aceptados se unen al colectivo, a su portal y a sus proyectos.',
       'desc.completed-projects': 'Trabajo que ya salió de la forja. Disponible por URL, descarga o compra.',
       'desc.inbound-projects': 'Trabajo aún en órbita: progreso, propósito y llegada prevista.',
       'desc.portal': 'El barrio de los miembros: el chat y la señal. Se entra con la membresía.',
       'ui.hint': 'gira el anillo y pulsa sus satélites', 'ui.orbit': 'Volver a la órbita', 'ui.coming': 'Próximamente',
-      'ui.details': 'Detalles', 'ui.close': 'Cerrar', 'ui.progress': '{n}% completado', 'ui.arriving': ', llega en {y}',
-      'm.founder': 'Fundador y Director', 'm.exec': 'Los puestos ejecutivos están abiertos', 'm.exec.s': 'se designan entre los miembros',
+      'ui.details': 'Detalles', 'ui.close': 'Cerrar', 'ui.progress': '{n}% completado', 'ui.arriving': ', llega en {y}',      'm.founder': 'Fundador y Director', 'm.exec': 'Los puestos ejecutivos están abiertos', 'm.exec.s': 'se designan entre los miembros',
       'm.mem': 'Las membresías fundadoras están abiertas', 'm.mem.s': 'solicita a través del satélite Solicitud',
     },
     fr: {
       'name.who-we-are': 'Qui nous sommes', 'name.our-mission': 'Notre mission', 'name.application': 'Candidature',
-      'name.completed-projects': 'Projets achevés', 'name.inbound-projects': 'Projets en approche', 'name.portal': 'Portail',
+      'name.completed-projects': 'Projets achevés', 'name.inbound-projects': 'Projets en cours', 'name.portal': 'Portail',
       'name.the-director': 'La Direction', 'name.the-executives': 'Les Cadres', 'name.the-members': 'Les Membres',
       'name.our-beliefs': 'Nos convictions', 'name.our-outlook': 'Notre vision', 'name.all': 'Tous',
       'name.corporate': 'Pour les entreprises', 'name.developer': 'Pour les développeurs', 'name.lifestyle': 'Pour le quotidien',
       'name.everyone': 'Pour tout', 'name.fun': 'Pour le plaisir',
       'desc.who-we-are': 'Un collectif de bâtisseurs et de créateurs qui adopte les technologies émergentes pour livrer des produits de grande qualité dans de nombreux domaines, et dont les membres s\'aiguisent mutuellement à mesure que le futur arrive.',
-      'desc.our-mission': 'Alors que l\'humanité approche de la singularité technologique, notre mission est d\'adopter les technologies émergentes pour construire, affiner et publier des produits de grande qualité dans un vaste éventail de domaines et d\'espaces. Notre éthos repose sur l\'acceptation, la croissance et l\'application de l\'intelligence artificielle, et sur la manière dont elle peut se fondre dans la vie quotidienne et dans le reste de l\'histoire.',
+      'desc.our-mission': 'Nous adoptons tôt les technologies émergentes et les transformons en produits de grande qualité que chacun peut utiliser. Nous croyons que l\'intelligence artificielle va remodeler la vie quotidienne, et notre travail est de rendre ce changement utile, prudent et digne de confiance.',
+      'name.the-capstone': 'La Clé de Voûte', 'desc.the-capstone': 'L\'ouvrage vers lequel tous les autres convergent.',
+      'cap.p1': 'Toute entreprise repose sur un savoir qui n\'est écrit nulle part: dans les mains, dans les habitudes, dans l\'ordre où l\'on parcourt un écran. Quand les gens partent, il part avec eux.',
+      'cap.p2': 'Aeternum construit un système qui apprend comment une entreprise accomplit son travail, sur les machines de l\'entreprise elle même, et consigne ce savoir sous des formes que les personnes comme l\'IA peuvent absorber. Quand l\'entreprise choisit d\'accueillir l\'IA, celle ci arrive en connaissant déjà le travail. Rien ne quitte le bâtiment.',
+      'cap.p3': 'La clé de voûte est en construction. Ses premières pierres reposent déjà sur les étagères des projets.',
       'desc.application': 'Aeternum grandit par invitation et par candidature. Montrez nous comment vous opérez et ce que vous avez bâti; les membres acceptés rejoignent le collectif, son portail et ses projets.',
       'desc.completed-projects': 'Le travail qui a quitté la forge. Disponible par URL, téléchargement ou achat.',
       'desc.inbound-projects': 'Le travail encore en orbite: progression, raison d\'être et arrivée prévue.',
       'desc.portal': 'Le quartier des membres: la conversation et le signal. L\'entrée se fait par l\'adhésion.',
       'ui.hint': 'faites tourner l\'anneau et cliquez sur ses satellites', 'ui.orbit': 'Revenir à l\'orbite', 'ui.coming': 'Bientôt',
-      'ui.details': 'Détails', 'ui.close': 'Fermer', 'ui.progress': '{n}% achevé', 'ui.arriving': ', arrivée en {y}',
-      'm.founder': 'Fondateur et Directeur', 'm.exec': 'Les sièges exécutifs sont ouverts', 'm.exec.s': 'pourvus parmi les membres',
+      'ui.details': 'Détails', 'ui.close': 'Fermer', 'ui.progress': '{n}% achevé', 'ui.arriving': ', arrivée en {y}',      'm.founder': 'Fondateur et Directeur', 'm.exec': 'Les sièges exécutifs sont ouverts', 'm.exec.s': 'pourvus parmi les membres',
       'm.mem': 'Les adhésions fondatrices sont ouvertes', 'm.mem.s': 'candidatez par le satellite Candidature',
     },
     it: {
       'name.who-we-are': 'Chi siamo', 'name.our-mission': 'La nostra missione', 'name.application': 'Candidatura',
-      'name.completed-projects': 'Progetti completati', 'name.inbound-projects': 'Progetti in arrivo', 'name.portal': 'Portale',
+      'name.completed-projects': 'Progetti completati', 'name.inbound-projects': 'Progetti in corso', 'name.portal': 'Portale',
       'name.the-director': 'La Direzione', 'name.the-executives': 'I Dirigenti', 'name.the-members': 'I Membri',
       'name.our-beliefs': 'Le nostre convinzioni', 'name.our-outlook': 'La nostra visione', 'name.all': 'Tutti',
       'name.corporate': 'Per le aziende', 'name.developer': 'Per gli sviluppatori', 'name.lifestyle': 'Per lo stile di vita',
       'name.everyone': 'Per tutto', 'name.fun': 'Per divertimento',
       'desc.who-we-are': 'Un collettivo di costruttori e creatori che adotta le tecnologie emergenti per pubblicare prodotti di alta qualità in molti campi, e i cui membri si mantengono affilati a vicenda mentre il futuro arriva.',
-      'desc.our-mission': 'Mentre l\'umanità si avvicina alla singolarità tecnologica, la nostra missione è adottare le tecnologie emergenti per costruire, rifinire e pubblicare prodotti di alta qualità in una vasta gamma di campi e spazi. Il nostro ethos ruota attorno all\'accettazione, alla crescita e all\'applicazione dell\'intelligenza artificiale, e a come essa possa fondersi con la vita quotidiana e con il resto della storia.',
+      'desc.our-mission': 'Adottiamo presto le tecnologie emergenti e le trasformiamo in prodotti di alta qualità che le persone possono usare. Crediamo che l\'intelligenza artificiale ridisegnerà la vita quotidiana, e il nostro lavoro è rendere questo cambiamento utile, prudente e degno di fiducia.',
+      'name.the-capstone': 'La Chiave di Volta', 'desc.the-capstone': 'L\'opera a cui conducono tutte le altre.',
+      'cap.p1': 'Ogni azienda vive di un sapere che non è scritto da nessuna parte: nelle mani, nelle abitudini, nell\'ordine con cui si attraversa uno schermo. Quando le persone se ne vanno, se ne va con loro.',
+      'cap.p2': 'Aeternum sta costruendo un sistema che impara come un\'azienda compie il proprio lavoro, sulle macchine dell\'azienda stessa, e scrive quel sapere in forme che le persone e l\'IA possono assorbire. Quando l\'azienda sceglie di accogliere l\'IA, questa arriva conoscendo già il lavoro. Nulla esce dall\'edificio.',
+      'cap.p3': 'La chiave di volta è in costruzione. Le sue prime pietre sono già sugli scaffali dei progetti.',
       'desc.application': 'Aeternum cresce per invito e per candidatura. Mostraci come operi e cosa hai costruito; i membri accettati entrano nel collettivo, nel suo portale e nei suoi progetti.',
       'desc.completed-projects': 'Lavoro che ha lasciato la forgia. Disponibile via URL, download o acquisto.',
       'desc.inbound-projects': 'Lavoro ancora in orbita: progresso, scopo e arrivo previsto.',
       'desc.portal': 'Il quartiere dei membri: la chat e il segnale. Si entra con l\'iscrizione.',
       'ui.hint': 'ruota l\'anello e clicca i suoi satelliti', 'ui.orbit': 'Torna all\'orbita', 'ui.coming': 'Prossimamente',
-      'ui.details': 'Dettagli', 'ui.close': 'Chiudi', 'ui.progress': '{n}% completato', 'ui.arriving': ', in arrivo nel {y}',
-      'm.founder': 'Fondatore e Direttore', 'm.exec': 'I posti da dirigente sono aperti', 'm.exec.s': 'assegnati tra i membri',
+      'ui.details': 'Dettagli', 'ui.close': 'Chiudi', 'ui.progress': '{n}% completato', 'ui.arriving': ', in arrivo nel {y}',      'm.founder': 'Fondatore e Direttore', 'm.exec': 'I posti da dirigente sono aperti', 'm.exec.s': 'assegnati tra i membri',
       'm.mem': 'Le iscrizioni fondative sono aperte', 'm.mem.s': 'candidati attraverso il satellite Candidatura',
     },
     ar: {
       'name.who-we-are': 'من نحن', 'name.our-mission': 'رسالتنا', 'name.application': 'التقديم',
-      'name.completed-projects': 'المشاريع المنجزة', 'name.inbound-projects': 'المشاريع القادمة', 'name.portal': 'البوابة',
+      'name.completed-projects': 'المشاريع المنجزة', 'name.inbound-projects': 'المشاريع الجارية', 'name.portal': 'البوابة',
       'name.the-director': 'المدير', 'name.the-executives': 'التنفيذيون', 'name.the-members': 'الأعضاء',
       'name.our-beliefs': 'قناعاتنا', 'name.our-outlook': 'رؤيتنا', 'name.all': 'الكل',
       'name.corporate': 'للشركات', 'name.developer': 'للمطورين', 'name.lifestyle': 'لنمط الحياة',
       'name.everyone': 'لكل شيء', 'name.fun': 'للمتعة',
       'desc.who-we-are': 'جماعة من البنّائين والمبدعين، تتبنى التقنيات الناشئة لتقديم منتجات عالية الجودة في ميادين كثيرة، ويشحذ أعضاؤها بعضهم بعضًا فيما المستقبل يقترب.',
-      'desc.our-mission': 'فيما تقترب البشرية من التفرد التكنولوجي، مهمتنا أن نتبنى التقنيات الناشئة لبناء منتجات عالية الجودة وصقلها وإطلاقها عبر طيف واسع من الميادين والفضاءات. تدور روحنا حول قبول الذكاء الاصطناعي ونموه وتطبيقه، وحول كيف يمكن أن يمتزج بالحياة اليومية وبقية التاريخ.',
+      'desc.our-mission': 'نتبنى التقنيات الناشئة مبكرًا ونحوّلها إلى منتجات عالية الجودة يستطيع الناس استخدامها. نؤمن بأن الذكاء الاصطناعي سيعيد تشكيل الحياة اليومية، وعملنا أن نجعل هذا التغيير نافعًا ومتأنيًا وجديرًا بالثقة.',
+      'name.the-capstone': 'حجر التتويج', 'desc.the-capstone': 'العمل الذي تفضي إليه الأعمال كلها.',
+      'cap.p1': 'كل شركة تقوم على معرفة غير مكتوبة في أي مكان: في الأيدي، وفي العادات، وفي ترتيب النقر عبر الشاشة. حين يرحل الناس ترحل معهم.',
+      'cap.p2': 'يبني Aeternum نظامًا يتعلم كيف تنجز الشركة عملها، على أجهزة الشركة نفسها، ويدوّن تلك المعرفة في صيغ يستوعبها البشر والذكاء الاصطناعي معًا. وحين تقرر الشركة إدخال الذكاء الاصطناعي، يصل وهو يعرف العمل مسبقًا. لا شيء يغادر المبنى.',
+      'cap.p3': 'حجر التتويج قيد البناء. وأولى حجارته موضوعة على رفوف المشاريع.',
       'desc.application': 'ينمو Aeternum بالدعوة وبالتقديم. أرنا كيف تعمل وما الذي بنيته؛ الأعضاء المقبولون ينضمون إلى الجماعة وبوابتها ومشاريعها.',
       'desc.completed-projects': 'أعمال غادرت المشغل. متاحة عبر الرابط أو التنزيل أو الشراء.',
       'desc.inbound-projects': 'أعمال ما تزال في المدار: التقدم والغاية والوصول المتوقع.',
       'desc.portal': 'حي الأعضاء: المحادثة والإشارة. الدخول بالعضوية.',
       'ui.hint': 'أدر الحلقة وانقر على أقمارها', 'ui.orbit': 'العودة إلى المدار', 'ui.coming': 'قريبًا',
-      'ui.details': 'التفاصيل', 'ui.close': 'إغلاق', 'ui.progress': 'اكتمل {n}%', 'ui.arriving': '، الوصول {y}',
-      'm.founder': 'المؤسس والمدير', 'm.exec': 'المقاعد التنفيذية مفتوحة', 'm.exec.s': 'تُشغل من بين الأعضاء',
+      'ui.details': 'التفاصيل', 'ui.close': 'إغلاق', 'ui.progress': 'اكتمل {n}%', 'ui.arriving': '، الوصول {y}',      'm.founder': 'المؤسس والمدير', 'm.exec': 'المقاعد التنفيذية مفتوحة', 'm.exec.s': 'تُشغل من بين الأعضاء',
       'm.mem': 'عضويات التأسيس مفتوحة', 'm.mem.s': 'قدّم عبر قمر التقديم',
     },
     de: {
       'name.who-we-are': 'Wer wir sind', 'name.our-mission': 'Unsere Mission', 'name.application': 'Bewerbung',
-      'name.completed-projects': 'Abgeschlossene Projekte', 'name.inbound-projects': 'Kommende Projekte', 'name.portal': 'Portal',
+      'name.completed-projects': 'Abgeschlossene Projekte', 'name.inbound-projects': 'Laufende Projekte', 'name.portal': 'Portal',
       'name.the-director': 'Die Direktion', 'name.the-executives': 'Die Führungskräfte', 'name.the-members': 'Die Mitglieder',
       'name.our-beliefs': 'Unsere Überzeugungen', 'name.our-outlook': 'Unser Ausblick', 'name.all': 'Alle',
       'name.corporate': 'Für Unternehmen', 'name.developer': 'Für Entwickler', 'name.lifestyle': 'Für den Lebensstil',
       'name.everyone': 'Für alles', 'name.fun': 'Zum Vergnügen',
       'desc.who-we-are': 'Ein Kollektiv aus Erbauern und Schöpfern, das aufkommende Technologien aufgreift, um hochwertige Produkte in vielen Feldern zu veröffentlichen, und dessen Mitglieder einander scharf halten, während die Zukunft anbricht.',
-      'desc.our-mission': 'Während die Menschheit sich der technologischen Singularität nähert, ist es unsere Mission, aufkommende Technologien aufzugreifen, um hochwertige Produkte in einem weiten Spektrum von Feldern und Räumen zu bauen, zu verfeinern und zu veröffentlichen. Unser Ethos kreist um die Annahme, das Wachstum und die Anwendung Künstlicher Intelligenz und darum, wie sie sich mit dem Alltag und dem Rest der Geschichte verweben lässt.',
+      'desc.our-mission': 'Wir greifen neue Technologien früh auf und machen daraus hochwertige Produkte, die Menschen wirklich nutzen können. Wir glauben, dass Künstliche Intelligenz den Alltag neu formen wird, und unsere Arbeit ist es, diesen Wandel nützlich, sorgfältig und vertrauenswürdig zu machen.',
+      'name.the-capstone': 'Der Schlussstein', 'desc.the-capstone': 'Das Werk, auf das alle anderen zulaufen.',
+      'cap.p1': 'Jedes Unternehmen lebt von Wissen, das nirgends geschrieben steht: in Händen, in Gewohnheiten, in der Reihenfolge, in der ein Bildschirm durchklickt wird. Gehen die Menschen, geht es mit ihnen.',
+      'cap.p2': 'Aeternum baut ein System, das auf den Maschinen des Unternehmens lernt, wie das Unternehmen seine Arbeit erledigt, und dieses Wissen in Formen niederschreibt, die Menschen wie KI aufnehmen können. Entscheidet sich das Unternehmen für KI, kommt sie an und kennt die Arbeit bereits. Nichts verlässt das Gebäude.',
+      'cap.p3': 'Der Schlussstein ist im Bau. Seine ersten Steine liegen schon in den Projektregalen.',
       'desc.application': 'Aeternum wächst durch Einladung und durch Bewerbung. Zeig uns, wie du arbeitest und was du gebaut hast; aufgenommene Mitglieder treten dem Kollektiv, seinem Portal und seinen Projekten bei.',
       'desc.completed-projects': 'Arbeit, die die Schmiede verlassen hat. Verfügbar per URL, Download oder Kauf.',
       'desc.inbound-projects': 'Arbeit noch im Orbit: Fortschritt, Zweck und erwartete Ankunft.',
       'desc.portal': 'Das Quartier der Mitglieder: der Chat und das Signal. Eintritt durch Mitgliedschaft.',
       'ui.hint': 'drehe den Ring und klicke auf seine Satelliten', 'ui.orbit': 'Zurück in den Orbit', 'ui.coming': 'Demnächst',
-      'ui.details': 'Details', 'ui.close': 'Schließen', 'ui.progress': '{n}% vollendet', 'ui.arriving': ', Ankunft {y}',
-      'm.founder': 'Gründer und Direktor', 'm.exec': 'Die Führungssitze sind offen', 'm.exec.s': 'besetzt aus der Mitgliedschaft',
+      'ui.details': 'Details', 'ui.close': 'Schließen', 'ui.progress': '{n}% vollendet', 'ui.arriving': ', Ankunft {y}',      'm.founder': 'Gründer und Direktor', 'm.exec': 'Die Führungssitze sind offen', 'm.exec.s': 'besetzt aus der Mitgliedschaft',
       'm.mem': 'Die Gründungsmitgliedschaften sind offen', 'm.mem.s': 'bewirb dich über den Satelliten Bewerbung',
     },
   };
@@ -1002,12 +994,10 @@
       corporate: [
         { slug: 'inbot', name: 'Inbot', image: null, release: '2026', progress: 80,
           desc: 'A fully local inbox monitor and assistant for Outlook, built for professionals whose firms refuse cloud AI. Rules, embeddings and a small language model triage the mail on the machine itself, surface what needs the hand, and answer questions from a mailbox digest. Nothing leaves the device.',
-          details: 'Triage falls in three layers: rules first, embeddings against acted on mail, and a local model for the undecided remainder.\nTeaching happens by telling: corrections are typed words, and silence is agreement.\nA morning brief opens the day and an evening report closes it.\nDrafts grow from the owner\'s own sent mail and rest in the Drafts folder, never sent alone.',
-          demo: true },
+          details: 'Triage falls in three layers: rules first, embeddings against acted on mail, and a local model for the undecided remainder.\nTeaching happens by telling: corrections are typed words, and silence is agreement.\nA morning brief opens the day and an evening report closes it.\nDrafts grow from the owner\'s own sent mail and rest in the Drafts folder, never sent alone.' },
         { slug: 'headzup', name: 'Headzup', image: null, release: '2026', progress: 10,
           desc: 'A quiet watcher over the tickets assigned to you in Jira. Frontier AI reads what a ticket only implies, a date buried in a comment, a promise made three replies deep, and pings you before the surprise arrives.',
-          details: 'Every ping carries three things: the ticket number, the snippet found, and one sentence of reasoning.\nPings rest in a list until dismissed with a click, and an undo waits a moment before the dismissal files.\nA finding once dismissed never returns; only genuinely new evidence may ping again.',
-          demo: true },
+          details: 'Every ping carries three things: the ticket number, the snippet found, and one sentence of reasoning.\nPings rest in a list until dismissed with a click, and an undo waits a moment before the dismissal files.\nA finding once dismissed never returns; only genuinely new evidence may ping again.' },
       ],
       developer: [
         { slug: 'continuum', name: 'Continuum', image: null, release: '2026', progress: 70,
@@ -1096,7 +1086,7 @@
       ] },
 
     { slug: 'our-mission', name: 'Our Mission',
-      desc: 'As humanity approaches the technological singularity, it\'s our mission to adopt emerging technologies to build, refine and release high quality products across a vast range of fields and spaces. Our ethos surrounds the acceptance, growth, and application of Artificial Intelligence in how it can be melded to daily life and the rest of history.',
+      desc: 'We adopt emerging technologies early and turn them into high quality products people can use. We believe Artificial Intelligence will reshape daily life, and our work is to make that change useful, careful and worth trusting.',
       orbitals: [
         { slug: 'our-beliefs', name: 'Our Beliefs',
           html: comingCard },
@@ -1171,8 +1161,8 @@
         })),
       ] },
 
-    { slug: 'inbound-projects', name: 'Inbound Projects',
-      desc: 'Work still in orbit: progress, purpose, and expected arrival.',
+    { slug: 'inbound-projects', name: 'Current Projects',
+      desc: 'What we are building right now: progress, purpose, and expected arrival.',
       orbitals: [
         { slug: 'all', name: 'All', html: () => projCards(allProjects('inbound')) },
         ...CATS.map((c) => ({
@@ -1227,9 +1217,10 @@
     }
     if (!portalMember) {
       mount.innerHTML =
+        '<div class="plaque" style="max-width:30rem">' +
         '<p>Signed in as ' + escHtml(session.user.email) + ', but this email holds no membership yet.</p>' +
         '<p style="font-style:italic;opacity:.6">Membership comes by application. The Apply satellite is open.</p>' +
-        '<button class="psignout" onclick="portalSignOut(\'' + kind + '\')">Sign out</button>';
+        '<button class="psignout" onclick="portalSignOut(\'' + kind + '\')">Sign out</button></div>';
       return;
     }
     renderChat(mount);
@@ -1736,6 +1727,7 @@
   let wmA = deepLinked ? 1 : 0;   // home wordmark gate
   let subWmA = 0;                               // hub wordmark gate
   let currentIdx = -1, currentOrbIdx = -1;
+  let onCapstone = false;   // the centre of the orbit, opened by the wordmark, belongs to no satellite
   let swayPhase = 0;
   let TILT = 0.30;   // ellipse squash; phones get a rounder orbit (set in layout)
   let IS_MOBILE = false;
@@ -1787,6 +1779,7 @@
     }
 
     const pa = pageEl.querySelector('.prev'), na = pageEl.querySelector('.next');
+    pa.style.display = na.style.display = '';   // the capstone hides the arcs; every satellite page gets them back
     if (orb) {
       // siblings on the sub-ring: (j+1) sits to the LEFT of the front node, (j-1) to the right
       const M = s.orbitals.length;
@@ -1801,6 +1794,21 @@
     // in-app links navigate without a page load
     pa.onclick = na.onclick = function (e) { e.preventDefault(); nav(this.getAttribute('href')); };
     if (!keepBody) pageEl.scrollTop = 0;
+  }
+
+  // the capstone page: what the whole orbit is building toward, reached through the name itself
+  function renderCapstone() {
+    pageEl.querySelector('h1').textContent = tr('name.the-capstone', 'The Capstone');
+    pageEl.querySelector('.page-lede').textContent = tr('desc.the-capstone', 'The work every other work leads to.');
+    pageEl.querySelector('.page-body').innerHTML =
+      '<div class="plaque">' +
+      '<p class="cap-p">' + tr('cap.p1', 'Every company runs on knowledge that is written nowhere: in hands, in habits, in the order a screen is clicked through. When the people leave, it leaves with them.') + '</p>' +
+      '<p class="cap-p">' + tr('cap.p2', 'Aeternum is building a system that learns how a company completes its work, on the company\'s own machines, and writes that knowledge down in forms both people and AI can absorb. When the company chooses to bring in AI, it arrives already knowing the work. Nothing leaves the building.') + '</p>' +
+      '<p class="cap-p cap-note">' + tr('cap.p3', 'The capstone is under construction. Its first stones are on the project shelves.') + '</p>' +
+      '</div>';
+    const pa = pageEl.querySelector('.prev'), na = pageEl.querySelector('.next');
+    pa.style.display = na.style.display = 'none';
+    pageEl.scrollTop = 0;
   }
 
   function nearestAngle(from, to) {
@@ -1826,6 +1834,16 @@
   function applyRoute() {
     const seg = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
     const slug = seg[0] || '', orbSlug = seg[1] || null;
+    onCapstone = slug === 'the-capstone';
+    if (onCapstone) {
+      currentIdx = -1; currentOrbIdx = -1;
+      zoomTarget = 1; subZoomTarget = 0;
+      const capIh = document.querySelector('.introhint');
+      if (capIh) capIh.remove();
+      document.body.classList.add('paged');
+      renderCapstone();
+      return;
+    }
     const i = SECTIONS.findIndex((s) => s.slug === slug);
     if (i < 0) {
       currentIdx = -1; currentOrbIdx = -1;
@@ -1872,6 +1890,21 @@
     if (subZoomTarget === 1 && currentIdx >= 0) nav('/' + SECTIONS[currentIdx].slug);
     else nav('/');
   });
+
+  // the emblems cross the deep in every mode; only the rings rest in simple
+  function driftStep(ez) {
+    for (const d of DRIFTERS) {
+      d.x += d.speed;
+      if (d.x > W + d.w) { d.x = -d.w * 1.5; d.y = Math.random() * H; }
+      d.el.style.width = d.w + 'px';
+      d.el.style.height = d.w + 'px';
+      d.el.style.transform = 'translate(' + d.x + 'px,' + d.y + 'px)';
+      // dissolve with altitude: fully gone before the sunset band (unless the
+      // page-level darkening has swallowed the sunset, in which case fly free)
+      const skyFade = Math.max(0, Math.min(1, (0.86 - (d.y + d.w) / H) / 0.14));
+      d.el.style.opacity = d.o * lerp(skyFade, 1, ez);
+    }
+  }
 
   // ---------------- main loop ----------------
   function frame() {
@@ -1973,17 +2006,7 @@
     }
 
     // ----- background drifters
-    for (const d of DRIFTERS) {
-      d.x += d.speed;
-      if (d.x > W + d.w) { d.x = -d.w * 1.5; d.y = Math.random() * H; }
-      d.el.style.width = d.w + 'px';
-      d.el.style.height = d.w + 'px';
-      d.el.style.transform = 'translate(' + d.x + 'px,' + d.y + 'px)';
-      // dissolve with altitude: fully gone before the sunset band (unless the
-      // page-level darkening has swallowed the sunset, in which case fly free)
-      const skyFade = Math.max(0, Math.min(1, (0.86 - (d.y + d.w) / H) / 0.14));
-      d.el.style.opacity = d.o * lerp(skyFade, 1, Math.max(e, 0));
-    }
+    driftStep(Math.max(e, 0));
 
     // ----- front description (home only)
     if (best >= 0 && zoomTarget === 0) {
@@ -2096,7 +2119,7 @@
         renderPage(currentIdx, currentOrbIdx, s.slug === 'application' || s.slug === 'portal');
         syncProj(location.pathname.replace(/^\/+|\/+$/g, '').split('/')[2] || null, true); // the lit card survives the repaint
       }
-    }
+    } else if (onCapstone) renderCapstone();
   }
   langCur.addEventListener('click', () => langBox.classList.toggle('open'));
   // the chip is not part of the ring: gestures that begin on it stay on it
@@ -2136,92 +2159,7 @@
     if (!open && !slot.dataset.ready) { slot.dataset.ready = '1'; laMount(slot); }
   }
 
-  // each slot's id names the product whose exhibit it holds
-  const DEMOS = { 'little-accountant': laDemo, inbot: ibDemo, headzup: hzDemo };
   function laMount(slot) {
-    const make = DEMOS[slot.id.replace(/^demo-/, '')];
-    if (make) make(slot);
-  }
-
-  // Inbot's exhibit: five letters on notepaper, stamped one by one, then ranked
-  function ibDemo(slot) {
-    const MAIL = [
-      ['Rachel Voss', 'Settlement figures needed for the Hartley file', 2],
-      ['IT Notices', 'Planned maintenance this weekend', 0],
-      ['David Chen', 'Board pack review before Thursday', 1],
-      ['Market Wrap', 'Five charts from the week', 0],
-      ['Priya Nair', 'Client asking about the June statement', 1],
-    ];
-    const CHIP = ['CAN WAIT', 'TODAY', 'NOW'];
-    slot.innerHTML =
-      '<div class="ib-frame"><div class="ib-head"><b>Inbot</b><span>Supervising one mailbox, locally</span></div>' +
-      '<div class="ib-list">' + MAIL.map((m, i) =>
-        '<div class="ib-row" data-i="' + i + '"><span class="ib-from">' + m[0] + '</span><span class="ib-subj">' + m[1] + '</span><span class="ib-chip"></span></div>').join('') +
-      '</div><div class="ib-brief"></div></div>';
-    const rows = [...slot.querySelectorAll('.ib-row')];
-    const list = slot.querySelector('.ib-list'), brief = slot.querySelector('.ib-brief');
-    brief.addEventListener('click', () => ibDemo(slot));
-    let k = 0;
-    (function stamp() {
-      if (!slot.isConnected) return;
-      if (k < rows.length) {
-        const chip = rows[k].querySelector('.ib-chip');
-        chip.textContent = CHIP[MAIL[k][2]];
-        chip.className = 'ib-chip on ib-c' + MAIL[k][2];
-        k++; setTimeout(stamp, 550);
-        return;
-      }
-      setTimeout(() => {  // the verdicts settle, then the mail falls into rank
-        if (!slot.isConnected) return;
-        list.classList.add('ib-fade');
-        setTimeout(() => {
-          [...rows].sort((a, b) => MAIL[b.dataset.i][2] - MAIL[a.dataset.i][2]).forEach((r) => list.appendChild(r));
-          list.classList.remove('ib-fade');
-          brief.textContent = 'One needs you now: settlement on the Hartley file is today. Two belong to this afternoon, and the rest can sleep until Friday.';
-        }, 260);
-      }, 700);
-    })();
-  }
-
-  // Headzup's exhibit: the ping list itself — evidence, one sentence of why, and an X that forgives
-  function hzDemo(slot) {
-    const PINGS = [
-      ['PAY-231', 'we will demo this at the town hall on the 18th', 'The due date reads the 25th, but the town hall arrives a week before it.'],
-      ['OPS-114', 'needs to land before the quarterly close', 'The close falls on the 30th and the ticket carries no due date at all.'],
-      ['CRM-402', 'Sarah presents this to the client on Tuesday', 'A Tuesday presentation implies review by Monday, two days ahead of the stated Friday.'],
-    ];
-    slot.innerHTML =
-      '<div class="hz-frame"><div class="hz-head"><span class="hz-mark"></span><b>Headzup</b>' +
-      '<span class="hz-count"></span></div><div class="hz-list"></div></div>';
-    const list = slot.querySelector('.hz-list'), count = slot.querySelector('.hz-count');
-    const settle = () => {
-      const n = list.querySelectorAll('.hz-ping').length;
-      count.textContent = n ? n + (n === 1 ? ' ping awaits the hand' : ' pings await the hand') : 'the queue rests';
-      if (!n && !list.querySelector('.hz-undo')) {
-        list.innerHTML = '<div class="hz-rest">Nothing needs an earlier hand. Headzup keeps watching.</div>';
-        list.querySelector('.hz-rest').addEventListener('click', () => hzDemo(slot));
-      }
-    };
-    PINGS.forEach((p) => {
-      const row = document.createElement('div');
-      row.className = 'hz-ping';
-      row.innerHTML = '<div class="hz-body"><b>' + p[0] + '</b><span class="hz-snip">&ldquo;' + p[1] + '&rdquo;</span>' +
-        '<span class="hz-why">' + p[2] + '</span></div><button type="button" class="hz-x" aria-label="Dismiss">&times;</button>';
-      row.querySelector('.hz-x').addEventListener('click', () => {
-        const undo = document.createElement('div');
-        undo.className = 'hz-undo';
-        undo.innerHTML = '<span>Dismissed</span><button type="button">Undo</button>';
-        row.replaceWith(undo);
-        const t = setTimeout(() => { undo.remove(); settle(); }, 4000);  // the grace window, then it files silently
-        undo.querySelector('button').addEventListener('click', () => { clearTimeout(t); undo.replaceWith(row); settle(); });
-        settle();
-      });
-      list.appendChild(row);
-    });
-    settle();
-  }
-
-  function laDemo(slot) {
     // day index from 1 June 2026; [day, amount, category, account, balance]
     const TX = [
       [0,2450,'Income',0,3102.45],[1,-650,'Housing',0,2452.45],[2,-42.8,'Groceries',0,2409.65],
