@@ -1006,7 +1006,7 @@
           links: [{ platform: 'source', url: 'https://github.com/ExperimentalGuava/continuum' }] },
       ],
       lifestyle: [
-        { slug: 'little-accountant', name: 'Little Accountant', image: null, release: '2026', progress: 45,
+        { slug: 'little-accountant', name: 'Little Accountant', image: null, release: '2026', progress: 45, rank: 1,
           desc: 'A fully local reader of bank statements for Windows and Mac. It parses your exported CSVs on your own machine, audits every balance chain, and explains your money in plain sentences. No password, no account, nothing ever leaves the device.',
           details: 'Statements become a vault of integer cents, audited row by row.\nFive views over one vault: the line, the accounts, the outflows, the inflows, the ledger.\nInsights are computed deterministically; a local model will write the prose.',
           links: [{ platform: 'source', url: 'https://github.com/aeternum-build/little-accountant' }],
@@ -1017,8 +1017,10 @@
   };
 
   const DEVICE = { windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS', android: 'Android', web: 'Web', source: 'Source' };
-  // every category's projects in one view, each card tagged with where it belongs
-  const allProjects = (kind) => CATS.flatMap((c) => PROJECTS[kind][c.slug].map((p) => ({ ...p, cat: c })));
+  // every category's projects in one view, each card tagged with where it belongs.
+  // a project carrying a rank rises to it; the unranked keep their shelf order
+  const allProjects = (kind) => CATS.flatMap((c) => PROJECTS[kind][c.slug].map((p) => ({ ...p, cat: c })))
+    .sort((a, b) => (a.rank || 9) - (b.rank || 9));
   function toggleProj(btn) {
     const more = btn.nextElementSibling;
     const open = more.style.display !== 'none';
