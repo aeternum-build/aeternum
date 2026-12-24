@@ -1066,7 +1066,8 @@
       orbitals: [],
       html: () => projCards(allProjects('inbound')) },
 
-    { slug: 'who-we-are', name: 'Who We Are',
+    // plain: its hub is words alone, no ring and no drifters; the orbital pages below keep their own addresses
+    { slug: 'who-we-are', name: 'Who We Are', plain: true,
       desc: 'A collective of builders and creators, adopting emerging technologies to ship high quality products across many fields, and keeping one another sharp as the future arrives.',
       orbitals: [
         { slug: 'the-director', name: 'The Director',
@@ -1632,6 +1633,7 @@
   // rule: a title may only begin appearing after its ring has fully landed
   let wmA = deepLinked ? 1 : 0;   // home wordmark gate
   let subWmA = 0;                               // hub wordmark gate
+  let driftA = 1;                               // the drifters leave a plain hub to its words
   let currentIdx = -1, currentOrbIdx = -1;
   let onCapstone = false;   // the centre of the orbit, opened by the wordmark, belongs to no satellite
   let swayPhase = 0;
@@ -1641,6 +1643,7 @@
 
   const lerp = (a, b, t) => a + (b - a) * t;
   const hasOrbitals = () => currentIdx >= 0 && SECTIONS[currentIdx].orbitals.length > 0;
+  const plainHub = () => currentIdx >= 0 && !!SECTIONS[currentIdx].plain;
 
   function project(angle, R, cx, cy, leanDeg) {
     const x0 = Math.cos(angle) * R;
@@ -1781,7 +1784,7 @@
         currentOrbIdx = -1;
         subZoomTarget = 0;
         // arriving at the hub from outside: its ring falls in like the landing page
-        if (zoom < 0.5 || prevIdx !== i) { subIntro = 1; subWmA = 0; }
+        if (zoom < 0.5 || prevIdx !== i) { subIntro = s.plain ? 0 : 1; subWmA = 0; }
       }
     } else {
       currentOrbIdx = -1;
@@ -1880,7 +1883,9 @@
 
     // ----- sub ring: satellite hub orbit -> overhead arc on an orbital page
     // hidden until the dive completes, then falls in (tiny -> full) like the landing page
-    const subA = ((e > 0.96 || subIntro < 1) ? 1 : 0) * e * (orbital ? 1 : 0);
+    // a plain hub shows no ring of its own; it only appears overhead, as the way back, on an orbital page
+    const plain = plainHub();
+    const subA = ((e > 0.96 || subIntro < 1) ? 1 : 0) * e * (orbital ? 1 : 0) * (plain ? se : 1);
     const SR = lerp(RSUB, RPAGE, se) * (1 - 0.88 * subIntro);
     const SCY = lerp(CYSUB, CYPAGE, se);
     const subSwayAmp = lerp(10, 3, se);
@@ -1913,6 +1918,8 @@
 
     // ----- background drifters
     driftStep(Math.max(e, 0));
+    driftA += ((plain && subZoomTarget === 0 ? 0 : 1) - driftA) * 0.06;
+    driftLayer.style.opacity = driftA;
 
     // ----- front description (home only)
     if (best >= 0 && zoomTarget === 0) {
@@ -1964,7 +1971,7 @@
   // ---------------- input ----------------
   // home: drag/wheel turns the main ring. Satellite hub: drag/wheel turns the sub-ring.
   let dragging = false, lastX = 0, dragMoved = false;
-  const hubMode = () => zoomTarget === 1 && hasOrbitals() && subZoomTarget === 0;
+  const hubMode = () => zoomTarget === 1 && hasOrbitals() && !plainHub() && subZoomTarget === 0;
   addEventListener('pointerdown', (e) => {
     if (zoomTarget === 1 && !hubMode()) return;
     dragging = true; dragMoved = false; lastX = e.clientX;
