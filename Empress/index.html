@@ -117,6 +117,8 @@
   .links { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(0.8rem, 4.4vw, 1.8rem); font-size: clamp(0.88rem, 4.2vw, 1.05rem); color: var(--mute); }
   .links a { text-decoration: none; padding: 0.55em 0; }
   @media (hover: hover) { .links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; } }
+  .links.home { margin-top: 0; }
+  .credit { margin-top: 0.9rem; font-size: 0.7rem; line-height: 1.4; letter-spacing: 0.02em; color: var(--mute); max-width: 44em; text-wrap: balance; overflow-wrap: anywhere; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   @media (min-width: 820px) and (min-aspect-ratio: 1/1) {
@@ -129,7 +131,7 @@
     .hero .words { padding-bottom: 2svh; }
   }
   /* a short window (a phone on its side, a small laptop) */
-  @media (max-height: 620px) { h1 { font-size: clamp(2rem, min(15.5vw, 15vh), 6rem); } h2 { font-size: min(8.9vw, 13vh, 4.4rem); } .words .row, .q { margin-top: 1rem; } .down { margin-top: 0.2rem; } .line, .a, .eg { margin-top: 0.7rem; } .links { margin-top: 0.6rem; } }
+  @media (max-height: 620px) { h1 { font-size: clamp(2rem, min(15.5vw, 15vh), 6rem); } h2 { font-size: min(8.9vw, 13vh, 4.4rem); } .words .row, .q { margin-top: 1rem; } .down { margin-top: 0.2rem; } .line, .a, .eg { margin-top: 0.7rem; } .links { margin-top: 0.6rem; } .credit { margin-top: 0.3rem; } }
   @media (max-height: 620px) and (min-width: 820px) and (min-aspect-ratio: 1/1) { h2 { font-size: min(5.2vw, 13vh, 4.4rem); } }
   @media (max-height: 450px) { body { font-size: 15px; } button.glass, a.glass { min-height: 44px; } h1 { font-size: 3.2rem; } h2 { font-size: 2.1rem; } .slogan, .slogan.talk { font-size: 1.05rem; margin-top: 0.5rem; line-height: 1.45; } .line, .a, .q { font-size: 1.05rem; } .four { font-size: 1.3rem; margin-top: 0.7rem; } .hero .words .row { margin-top: 0.7rem; } .what { margin-top: 0.2rem; } .down { height: 30px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
@@ -170,7 +172,7 @@
 
   <section class="step ask"><div class="words side r">
     <h2>Your life</h2>
-    <p class="line">Share your schedule with your avatar and it helps you and your connections plan around it.</p>
+    <p class="line">Share your schedule. Your avatar keeps you and your connections in step.</p>
     <p class="q glass" id="q"></p>
     <p class="a" id="a"></p>
   </div></section>
@@ -206,10 +208,11 @@
     <h2>Coming soon</h2>
     <p class="line">to iPhone</p>
     <div class="links">
-      <a href="/Empress/investors/">Investors</a>
-      <a href="/Empress/privacy/">Privacy</a>
-      <a href="/">Aeternum</a>
+      <a href="mailto:mdinardo@aeternum.build">mdinardo@aeternum.build</a>
+      <a href="mailto:marcello@runcitercorp.com">marcello@runcitercorp.com</a>
     </div>
+    <div class="links home"><a href="/">Aeternum</a></div>
+    <p class="credit">Second head adapted from Infinite 3D Head Scan by Lee Perry-Smith, triplegangers.com, CC BY 3.0, creativecommons.org/licenses/by/3.0</p>
   </div></section>
 </main>
 <audio id="lily" src="/Empress/lily.mp3" preload="none"></audio>
