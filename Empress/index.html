@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Empress. A bit of you.</title>
+<meta name="description" content="Your hologram, in your own voice, for the people you trust. Coming soon to iPhone.">
+<meta name="theme-color" content="#f4f1ea">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aeternum.build/Empress/">
+<meta property="og:title" content="Empress">
+<meta property="og:description" content="Your hologram, in your own voice, for the people you trust.">
+<meta property="og:image" content="https://aeternum.build/Empress/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/Empress/favicon.svg">
+<link rel="apple-touch-icon" href="/Empress/apple-touch-icon.png">
+<link rel="preload" href="/Empress/gruppo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/Empress/lily.pins" as="fetch" crossorigin>
+<style>
+  @font-face { font-family: 'Gruppo'; src: url('/Empress/gruppo.woff2') format('woff2'); font-display: block; }
+  :root {
+    --paper: #f4f1ea;
+    --ink: #1d1814;
+    --mute: rgba(29, 24, 20, 0.74);
+    --edge: rgba(29, 24, 20, 0.14);
+    --side: max(6vw, calc((100vw - 1320px) / 2));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'Gruppo', system-ui, sans-serif; font-weight: 400; font-size: 19px; line-height: 1.45; letter-spacing: 0.03em;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+  a { color: inherit; }
+
+  /* the stage: one canvas of pins, behind every page */
+  #stage, #still { position: fixed; left: 0; top: 0; width: 100vw; height: 100lvh; pointer-events: none; z-index: 0; }
+  #still { display: none; object-fit: contain; object-position: 50% 0; height: 62svh; }
+  .flat #still { display: block; }
+  .flat #stage, .flat #logo { display: none; }
+
+  /* glass, on controls only */
+  .glass {
+    background: rgba(255, 255, 255, 0.46);
+    -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid var(--edge); border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 10px 30px rgba(60,40,20,0.08);
+    transition: background .3s ease, border-color .3s ease, color .3s ease, transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  button.glass, a.glass { cursor: pointer; padding: 0.72em 1.5em; min-height: 48px; letter-spacing: 0.08em; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+  button.glass:active, a.glass:active { transform: scale(0.97); }
+  .glass.on, .glass.ink { background: var(--ink); border-color: var(--ink); color: var(--paper); box-shadow: 0 10px 30px rgba(60,40,20,0.16); }
+  @media (hover: hover) { button.glass:not(.on):not(.ink):hover, a.glass:hover { background: rgba(255,255,255,0.9); } .glass.ink:hover { background: #3a3029; } }
+  :focus-visible { outline: 2px solid rgba(29,24,20,0.55); outline-offset: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+  /* the pages: tall spacers that the scroll moves through; their words are fixed and take turns, so nothing overlaps */
+  .step { position: relative; height: 210vh; }
+  .step.scan { height: 270vh; }
+  .step.ask { height: 300vh; }
+  .step.say, .step.days { height: 280vh; }
+  .step.call { height: 170vh; }
+  .step.hero { height: 160vh; }
+  .step.end { height: 100vh; height: 100svh; }
+  .words {
+    position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 7vw calc(5svh + env(safe-area-inset-bottom)); text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    opacity: 0; visibility: hidden;
+  }
+  .end .words { position: absolute; }
+  h1 { position: relative; font-weight: 400; font-size: clamp(2rem, min(15.5vw, 17vh), 8.2rem); letter-spacing: 0.2em; margin-right: -0.2em; line-height: 0.95; }
+  h2 { font-weight: 400; font-size: clamp(2.3rem, 12vw, 6.4rem); line-height: 1; letter-spacing: 0.03em; }
+  .line { margin-top: 1.1rem; font-size: clamp(1.2rem, 5vw, 1.55rem); line-height: 1.35; color: var(--mute); max-width: 24em; text-wrap: balance; }
+  .slogan { margin-top: 1rem; font-size: clamp(1.25rem, 5.2vw, 1.75rem); letter-spacing: 0.14em; color: var(--mute); min-height: 1.45em; }
+  .what { margin-top: 0.7rem; }
+  .words .row { margin-top: 1.7rem; justify-content: center; }
+  .note { margin-top: 0.9rem; font-size: 1.02rem; color: var(--mute); min-height: 1.45em; }
+
+  .slogan.talk { font-size: clamp(1rem, 4.7vw, 1.75rem); letter-spacing: 0.02em; line-height: calc(1.45 * clamp(1.25rem, 5.2vw, 1.75rem)); white-space: nowrap; }
+
+  #logo { position: fixed; z-index: 0; left: 50%; top: 40%; width: 200px; transform: translate(-50%, -50%); pointer-events: none; animation: blink 1.4s ease .3s infinite; }
+  #logo.gone { display: none; }
+  @keyframes blink { 0%, 40%, 100% { transform: translate(-50%, -50%) scaleY(1); } 50% { transform: translate(-50%, -50%) scaleY(0.06); } 60% { transform: translate(-50%, -50%) scaleY(1); } }
+
+  /* the title's colour bars, as on the app's Home */
+  h1::before, h1::after {
+    content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(90deg, #c0c0c0 0 14.3%, #c0c000 0 28.6%, #00c0c0 0 42.9%, #00c000 0 57.1%, #c000c0 0 71.4%, #c00000 0 85.7%, #0000c0 0);
+    opacity: 0; pointer-events: none;
+  }
+  h1.g::before { animation: barsA .32s steps(1) 1; }
+  h1.g::after { animation: barsB .32s steps(1) 1; }
+  @keyframes barsA { 0% { opacity: 1; clip-path: inset(10% 0 70% 0); transform: translateX(-6px); } 25% { opacity: 1; clip-path: inset(55% 0 20% 0); transform: translateX(5px); } 50% { opacity: 1; clip-path: inset(30% 0 52% 0); transform: translateX(-3px); } 75% { opacity: 1; clip-path: inset(78% 0 4% 0); transform: translateX(7px); } 100% { opacity: 0; } }
+  @keyframes barsB { 0% { opacity: 1; clip-path: inset(62% 0 18% 0); transform: translateX(4px); } 25% { opacity: 1; clip-path: inset(18% 0 66% 0); transform: translateX(-7px); } 50% { opacity: 1; clip-path: inset(44% 0 40% 0); transform: translateX(6px); } 75% { opacity: 1; clip-path: inset(4% 0 84% 0); transform: translateX(-4px); } 100% { opacity: 0; } }
+
+  /* the video message: a pane of glass round the avatar */
+  #frame { position: fixed; z-index: 0; left: 0; top: 0; border: 1px solid rgba(29,24,20,0.2); border-radius: 34px; opacity: 0; pointer-events: none; box-shadow: inset 0 0 0 6px rgba(255,255,255,0.55), 0 30px 70px rgba(60,40,20,0.13); }
+  #frame i { position: absolute; left: 26px; right: 26px; bottom: 24px; height: 2px; border-radius: 2px; background: rgba(29,24,20,0.16); overflow: hidden; }
+  #frame i::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+
+  .four { list-style: none; margin-top: 1.4rem; font-size: clamp(1.45rem, 6.2vw, 2.3rem); line-height: 1.5; letter-spacing: 0.05em; }
+  .four li { opacity: 0.4; transition: opacity .5s ease, letter-spacing .7s cubic-bezier(.2,.8,.2,1); }
+  .four li.on { opacity: 1; letter-spacing: 0.12em; }
+
+  .q { margin-top: 1.5rem; padding: 0.7em 1.3em; font-size: clamp(1.12rem, 4.7vw, 1.4rem); line-height: 1.3; transition: none; }
+  .a { margin-top: 1rem; font-size: clamp(1.2rem, 5vw, 1.55rem); line-height: 1.35; min-height: 1.35em; }
+  .eg { margin-top: 1.2rem; }
+
+  .down { margin-top: 1rem; width: 64px; height: 44px; background: none; border: 0; cursor: pointer; display: grid; place-items: center; animation: nudge 2.4s ease-in-out infinite; }
+  .down svg { width: 28px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+
+  .join { margin-top: 1.7rem; width: min(27rem, 100%); display: flex; gap: 0.4rem; padding: 0.35rem; }
+  .join:focus-within { border-color: rgba(29,24,20,0.45); }
+  .join input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: 0 1.1em; font-size: 1.15rem; }
+  .join input::placeholder { color: rgba(29,24,20,0.6); }
+  .links { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(0.8rem, 4.4vw, 1.8rem); font-size: clamp(0.88rem, 4.2vw, 1.05rem); color: var(--mute); }
+  .links a { text-decoration: none; padding: 0.55em 0; }
+  @media (hover: hover) { .links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; } }
+  .hp { position: absolute; left: -9999px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (min-width: 820px) {
+    .words { padding-bottom: 4.5svh; }
+    .side { top: 0; text-align: left; align-items: flex-start; justify-content: center; padding: 0; left: var(--side); right: auto; width: min(39vw, 560px); }
+    .side.r { left: auto; right: var(--side); }
+    .side .row { justify-content: flex-start; }
+    h2 { font-size: clamp(3.6rem, 7vw, 6.6rem); }
+    .hero .words .row { margin-top: 1.5rem; }
+    .hero .words { padding-bottom: 2svh; }
+  }
+  /* a short window (a phone on its side, a small laptop) */
+  @media (max-height: 620px) { h1 { font-size: clamp(2rem, min(15.5vw, 15vh), 6rem); } h2 { font-size: clamp(2rem, min(12vw, 13vh), 4.4rem); } .words .row, .join, .q { margin-top: 1rem; } .down { margin-top: 0.2rem; } .line, .a, .eg { margin-top: 0.7rem; } .links { margin-top: 0.6rem; } }
+  @media (max-height: 450px) { body { font-size: 15px; } button.glass, a.glass { min-height: 44px; } h1 { font-size: 3.2rem; } h2 { font-size: 2.6rem; } .slogan, .slogan.talk { font-size: 1.05rem; margin-top: 0.5rem; line-height: 1.45; } .line, .a, .q { font-size: 1.05rem; } .four { font-size: 1.3rem; margin-top: 0.7rem; } .hero .words .row { margin-top: 0.7rem; } .what { margin-top: 0.2rem; } .down { height: 30px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<img id="still" alt="" aria-hidden="true">
+<img id="logo" src="/Empress/logo-black.svg" alt="" aria-hidden="true">
+<div id="frame" aria-hidden="true"><i></i></div>
+
+<main>
+  <section class="step hero" id="top"><div class="words">
+    <h1 data-text="Empress" id="title">Empress</h1>
+    <p class="slogan" id="slogan" aria-live="off">A bit of you</p>
+    <p class="line what">Your hologram, in your own voice, for the people you trust.</p>
+    <div class="row">
+      <button class="glass" id="meet" type="button">Meet Lily</button>
+      <a class="glass ink" href="#join" id="toJoin" aria-label="Join the waitlist">Join</a>
+    </div>
+    <button class="down" id="down" type="button" aria-label="See what Empress does"><svg viewBox="0 0 28 14" aria-hidden="true"><path d="M2 2l12 9L26 2"/></svg></button>
+  </div></section>
+
+  <section class="step scan"><div class="words side">
+    <h2>Your face</h2>
+    <p class="line">One short scan. A hologram that looks like you, and never passes for you.</p>
+  </div></section>
+
+  <section class="step voice"><div class="words side r">
+    <h2>Your voice</h2>
+    <p class="line">Only ever yours. Red when you are loud.</p>
+    <div class="row"><button class="glass" id="mic" type="button">Speak</button></div>
+    <p class="note" id="micNote" aria-live="polite">Heard here only, never sent.</p>
+  </div></section>
+
+  <section class="step ways"><div class="words side">
+    <h2>Your ways</h2>
+    <p class="line">It learns how you talk and how you move. More like you every day.</p>
+  </div></section>
+
+  <section class="step ask"><div class="words side r">
+    <h2>Your world</h2>
+    <p class="line">Just talk. It knows your week, and looks up the rest.</p>
+    <p class="q glass" id="q"></p>
+    <p class="a" id="a"></p>
+  </div></section>
+
+  <section class="step say"><div class="words side">
+    <h2>Your words</h2>
+    <p class="line">Say who and what. A video of you is ready to send.</p>
+    <div class="row" id="tones" role="group" aria-label="Tone">
+      <button class="glass" type="button" aria-pressed="false">Calm</button>
+      <button class="glass" type="button" aria-pressed="false">Happy</button>
+      <button class="glass" type="button" aria-pressed="false">Excited</button>
+      <button class="glass" type="button" aria-pressed="false">Stern</button>
+    </div>
+  </div></section>
+
+  <section class="step days"><div class="words side r">
+    <h2>Your days</h2>
+    <ul class="four" id="four"><li>Memories</li><li>Diary</li><li>Reminders</li><li>Debrief</li></ul>
+    <p class="a eg" id="eg"></p>
+  </div></section>
+
+  <section class="step circle"><div class="words">
+    <h2>Your circle</h2>
+    <p class="line">Friends can talk to your avatar when you are away. It always says what it is, and keeps private things private.</p>
+  </div></section>
+
+  <section class="step call"><div class="words side r">
+    <h2>Your call</h2>
+    <p class="line">Stop it learning, or have it forget, whenever you like.</p>
+  </div></section>
+
+  <section class="step end" id="join"><div class="words">
+    <h2>Coming soon</h2>
+    <p class="line">to iPhone</p>
+    <form class="join glass" name="empress-waitlist" method="POST" data-netlify="true" netlify-honeypot="company" id="form" novalidate>
+      <input type="hidden" name="form-name" value="empress-waitlist">
+      <label class="hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+      <label class="sr" for="email">Email</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required>
+      <button class="glass ink" type="submit">Join</button>
+    </form>
+    <p class="note" id="status" aria-live="polite"></p>
+    <div class="links">
+      <a href="https://www.instagram.com/empress.app/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@empress.app" target="_blank" rel="noopener">TikTok</a>
+      <a href="/Empress/investors/">Investors</a>
+      <a href="/Empress/privacy/">Privacy</a>
+      <a href="/">Aeternum</a>
+    </div>
+  </div></section>
+</main>
+<audio id="lily" src="/Empress/lily.mp3" preload="none"></audio>
+
+<script type="module">
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q = new URLSearchParams(location.search);
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const wide = () => innerWidth >= 820;
+
+// ---------------------------------------------------------------------------
+// where the avatar stands on each page. cx, cy: the middle of the head and shoulders on the screen (shares of it);
+// h: their height (a share of the screen's); yaw: degrees, towards the words
+// ---------------------------------------------------------------------------
+const STEPS = $$('.step'), WORDS = STEPS.map((s) => s.querySelector('.words'));
+const [HERO, SCAN, VOICE, WAYS, ASK, SAY, DAYS, CIRCLE, CALL, END] = STEPS.keys();
+let fitted = null; addEventListener('resize', () => { fitted = null; }); document.fonts.ready.then(() => { fitted = null; });
+function keys() {
+  if (fitted) return fitted;
+  // where the words are under her, she takes what is left above them, so the two never meet
+  const K = plan(); WORDS.forEach((el) => { el.style.transform = ''; });
+  K.forEach((k, i) => {
+    const el = WORDS[i]; if (el.classList.contains('side') && wide()) return;
+    const box = STEPS[i].getBoundingClientRect(), under = Math.min(...[...el.children].filter((c) => c.offsetWidth).map((c) => c.getBoundingClientRect().top)) - (i === END ? box.top : 0);
+    const top = .035, bottom = under / innerHeight - (wide() ? .03 : .025), room = bottom - top;
+    if (k.logo) { k.cy = top + room / 2; return; }
+    const tall = k.frame ? 1.0 : k.lee ? .86 : i === SCAN ? 1.32 : i ? 1.06 : 1, above = k.frame ? .5 : .48;
+    k.h = Math.min(k.h, room / tall); k.cy = top + (room - k.h * tall) * .5 + k.h * above;
+  });
+  const pair = K[CIRCLE], room2 = innerWidth * (1 - 2 * pair.cx) / innerHeight;   // the two heads keep a clear space between them
+  pair.h = Math.min(pair.h, room2 * 1.28);
+  return fitted = K;
+}
+function plan() {
+  const p = innerHeight / innerWidth, m = Math.min(1, 1.85 / p);   // a narrow phone: held to its width
+  return wide() ? [
+    { cx: .5, cy: .325, h: .7, yaw: 0 },
+    { cx: .7, cy: .5, h: .92, yaw: -14 },
+    { cx: .3, cy: .5, h: .92, yaw: 12 },
+    { cx: .7, cy: .5, h: .92, yaw: -10 },
+    { cx: .3, cy: .5, h: .92, yaw: 14 },
+    { cx: .7, cy: .5, h: .74, yaw: -6, frame: 1 },
+    { cx: .3, cy: .5, h: .92, yaw: 30 },
+    { cx: .37, cy: .36, h: .62, yaw: 10, lee: 1 },
+    { cx: .3, cy: .5, h: .92, yaw: 8 },
+    { cx: .5, cy: .28, h: .5, yaw: 0, logo: 1 },
+  ] : [
+    { cx: .5, cy: .335, h: .7 * m, yaw: 0 },
+    { cx: .5, cy: .36, h: .7 * m, yaw: -10 },
+    { cx: .5, cy: .325, h: .6 * m, yaw: 10 },
+    { cx: .5, cy: .325, h: .66 * m, yaw: 0 },
+    { cx: .5, cy: .325, h: .6 * m, yaw: 8 },
+    { cx: .5, cy: .315, h: .56 * m, yaw: 0, frame: 1 },
+    { cx: .5, cy: .29, h: .62 * m, yaw: 22 },
+    { cx: .27, cy: .37, h: .4 * m, yaw: 8, lee: 1 },
+    { cx: .5, cy: .325, h: .66 * m, yaw: 0 },
+    { cx: .5, cy: .26, h: .4 * m, yaw: 0, logo: 1 },
+  ];
+}
+// which way things travel as the page is scrolled down: 1, up with it, as a page does; -1, the other way (?flow=-1)
+const FLOW = Q.get('flow') === '-1' ? -1 : 1;
+let sy = scrollY;
+function where() {   // the page we are on, how far through it (0 to 1) and how far on the way to the next (0 to 1)
+  const H = innerHeight, y = sy;
+  let i = 0; while (i < STEPS.length - 1 && y >= STEPS[i + 1].offsetTop) i++;
+  const top = STEPS[i].offsetTop, stay = Math.max(0, STEPS[i].offsetHeight - H);
+  return { i, hold: stay ? clamp((y - top) / stay) : 1, go: i < STEPS.length - 1 ? clamp((y - top - stay) / H) : 0 };
+}
+let shownWords = false;
+function showWords(w) {
+  WORDS.forEach((el, k) => {
+    const o = !shownWords ? 0 : k === w.i ? 1 - smooth(.04, .34, w.go) : k === w.i + 1 ? smooth(.66, .96, w.go) : 0;
+    if (k !== END) el.style.transform = REDUCED || o <= 0 || o >= 1 ? '' : `translateY(${(FLOW * (k === w.i ? -w.go : 1 - w.go) * (wide() && el.classList.contains('side') ? 34 : (k === w.i) === (FLOW > 0) ? 0 : 14)).toFixed(2)}svh)`;
+    el.style.opacity = o.toFixed(3); el.style.visibility = o > .01 ? 'visible' : 'hidden';
+  });
+  const part = (at, n) => w.i === at ? Math.min(n - 1, Math.floor(w.hold * n)) : w.i < at ? 0 : n - 1;   // which of a page's n moments the scroll is at
+  const n = part(DAYS, 4); fours.forEach((el, k) => el.classList.toggle('on', k === n)); fourth = n;
+  put($('#eg'), DAYS_SAID[n], w.i === DAYS ? turn(w.hold, 4) : 1);
+  // a question, then its answer
+  const k = part(ASK, ASKED.length), f = w.i === ASK ? w.hold * ASKED.length - k : w.i < ASK ? 0 : 1, last = k === ASKED.length - 1, gone = last ? 1 : 1 - smooth(.9, 1, f);
+  put($('#q'), ASKED[k][0], (k ? smooth(0, .1, f) : 1) * gone); put($('#a'), ASKED[k][1], smooth(.36, .46, f) * gone);
+  asking = w.i !== ASK || w.go > .3 ? 0 : f < .36 ? 1 : 2;   // 1: she thinks, 2: she answers
+  if (asking === 2 && answered !== k) { answered = k; answerAt = performance.now() / 1000; } else if (asking !== 2) answered = -1;
+  // the tones take turns with the scroll until one is tapped
+  if (w.i !== SAY) { tapped = false; if (w.i < SAY) pick(-1); } else if (!tapped) pick(part(SAY, 4));
+}
+const turn = (h, n) => { const f = h * n % 1, k = Math.floor(h * n); return (k ? smooth(0, .14, f) : 1) * (k < n - 1 ? 1 - smooth(.88, 1, f) : 1); };
+const put = (el, text, o) => { if (el.textContent !== text) el.textContent = text; el.style.opacity = o.toFixed(3); };
+const DAYS_SAID = ['You liked the corner table.', 'Long walk. Good coffee.', 'Call Mum at six.', 'Sam says hello.'];
+const ASKED = [['What have I got on Friday?', 'Dentist at ten. You were dreading it.'], ['How long do I roast a chicken?', 'About an hour and a half.'], ['Another word for tired?', 'Weary. Or just say knackered.']];
+let asking = 0, answered = -1, answerAt = -9, tapped = false;
+const fours = $$('#four li'); let fourth = 0;
+
+// ---------------------------------------------------------------------------
+// Lily's own hello: her voice, the words as they are said, and how open and how round her mouth is, 25 times a second
+// ---------------------------------------------------------------------------
+const SPEECH = {"open": "BIUdffcWQLFBAAAAFScedebVUZcYTQOMHCAAAAAAFPQGGVYPOUXYYWUTVVQMLJHIKMLLJGCAAAAAAAAAAAAEQadZPOZdUIBAFOUVQJHGHJKPWaXUPJFJOQPMJFCAAAAAAAAAAABIUaYWaeZTTQLMRWYXVUQHCJSRLKPOKLNMLMPTTRRQPPLEDLRLFHKLPSLCAGSTLGFJVaXUSMIOTRLFGPUTQOMMMMLICAAABJPOPPJINSRQTUOGHNTXRHILMMLLKHCAAAAAAAAAAAAAGUYSWdfebabbSFAAAEPbdcaYWTQRRRTYaZXRKIQYSHJVbWLFJQUTQKGFJRTROKGCABEECAAAHVdZPEEPWSMOWdfdZUSSWWONRNJKPTRNLLIEBAAAAAAAAAAAFPQNRRMJJQZcXQPSSTYXUVSKHJOSPJHILONHCCHLQYUIBGQOOZfeedaUKDAAAACGPXSFCHOOHGMTXQILOKKPSPJIMPQQMECFFBAAAAAAABKYZNIGHPRORVWWVWZWNGFLVbaXXZZXUNEAACIQRNGDGMSUXdeWHAAAEPYUJFHKQVWQIHLPSNIJLNOMIFECITadcYTQQPNKFBAAAAAAAAAAEQYQFIVddVMPaffdXRMGBAAAAAAAAA", "round": "AAAAAAAAAAAAAAAAAAACMZbRGBELKEDEDBAAAAAAADGDACDBCFFGKKEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACLTLBAAAAAAFKHBAAAACHKNNFBCBAACCBABBBAAAAAAAAAAAAABBBAAAAACFEBAAAAAABCBAAACDCDIHDBAAAAAAAADHEBAAAAAAAAAAAAAADJICAAAAABFKKEBEIGBAAAACILHDDEDBAAAAGNGAAAAAACFEBAACFGCAAAAAACHKHCAAAAAAAAAAAAAAABGQSJGJEAAAAAAAAAAAAABDBDEDGQYVJDEFFPYSHIMFAAABDECAAAAAAAAAAAAAAAAAAAAAAAAAAAABEJOOGACIPRRUUKCAAAAAAAADHHCAAAAAAAAAAAAACEEHMJDAAACDCDJPNFAAAAAACFEBAAADKMHCAAAAAAAAEIGCAAAABCBAAAAAAAABGLFAAAAAAAAAAACFCACHLIGIGFGFCAAAAAAAAAAAAAAAAAAAAABACECABAAAAAGNGAEJJHJNMEAAAACFFCABEKMRZdWHAAAABFHDAAABAAAAADFDAAAACHHDAAAGSaVHCGGDACDCAAAAAAAAAAAAAABAGLGBBBCBIQIAAAAAAAAAAAAAA", "say": [[0.0, 3.08, "Hi, I'm Lily, a digital avatar."], [3.36, 5.36, "Empress makes one of you."], [5.44, 10.88, "Your avatar is something to share with your trusted friends and family, who become your connections."], [10.96, 15.68, "It may not sound or look like you at first, but it will over time."], [15.72, 24.16, "It can tell you what your connections talked about, help keep track of your week, search the internet for you, and even speak to your connections for you."], [24.24, 25.44, "Let's make yours."]]};
+const A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+const track = (s, t) => { const f = t * 25, i = Math.floor(f), a = A32.indexOf(s[i] || 'A'), b = A32.indexOf(s[i + 1] || 'A'); return lerp(a, b, f - i) / 31; };
+const audio = $('#lily'), meet = $('#meet'), slogan = $('#slogan');
+let speaking = false;
+function hush() { speaking = false; audio.pause(); audio.currentTime = 0; meet.textContent = 'Meet Lily'; meet.classList.remove('on'); say(''); }
+let said = '';
+function say(s) { if (s === said) return; said = s; slogan.textContent = s || 'A bit of you'; slogan.classList.toggle('talk', !!s); }
+meet.addEventListener('click', async () => {
+  if (speaking) return hush();
+  try { await audio.play(); speaking = true; meet.textContent = 'Stop'; meet.classList.add('on'); } catch (e) { hush(); }
+});
+audio.addEventListener('ended', hush);
+// a long sentence is shown a phrase at a time, so it always fits its one line
+const LINES = SPEECH.say.flatMap(([s, e, text]) => {
+  const parts = text.split(' ').reduce((o, p) => { const l = o[o.length - 1]; if (l && !(/,$/.test(l) && l.length > 14) && (l + ' ' + p).length < 33) o[o.length - 1] = l + ' ' + p; else o.push(p); return o; }, []);
+  const out = []; const total = text.length; let at = 0;
+  for (const p of parts) { out.push([s + (e - s) * at / total, s + (e - s) * (at + p.length) / total, p]); at += p.length + 1; }
+  return out;
+});
+
+// ---------------------------------------------------------------------------
+// loudness: the visitor's microphone, or a silent sample that climbs from quiet to loud
+// ---------------------------------------------------------------------------
+let mic = null;
+$('#mic').addEventListener('click', async () => {
+  const b = $('#mic'), note = $('#micNote');
+  if (mic) { mic.stream.getTracks().forEach((t) => t.stop()); mic.ac.close(); mic = null; b.textContent = 'Speak'; b.classList.remove('on'); note.textContent = 'Heard here only, never sent.'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false } });
+    if (speaking) hush();
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);   // never connected to the speakers: no sound, nothing sent
+    mic = { stream, ac, an, buf: new Float32Array(1024) }; b.textContent = 'Listening'; b.classList.add('on');
+  } catch (e) { note.textContent = 'No microphone found.'; }
+});
+function loudness(t) {
+  if (mic) { mic.an.getFloatTimeDomainData(mic.buf); let s = 0; for (const v of mic.buf) s += v * v;
+    return clamp((20 * Math.log10(Math.sqrt(s / 1024) + 1e-6) + 58) / 46); }
+  const c = (t % 9) / 9, swell = c < .8 ? smooth(0, .75, c) : 1 - smooth(.8, .95, c);
+  return clamp(swell * 1.15 * (.5 + .5 * Math.abs(Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1))) - .04);
+}
+
+// the tones: a face for each, and she says a few silent words in it
+const TONES = {
+  Calm: { smile: .22, lids: .16, roll: 0 }, Happy: { smile: .85, browUp: .15, roll: 2 },
+  Excited: { smile: 1, browUp: .8, roll: 6 }, Stern: { smile: 0, browDown: .75, roll: 0 },
+};
+let tone = null, toneAt = -9, picked = -1; const tones = $$('#tones button'), bar = $('#frame i');
+function pick(k, again) {
+  if (k === picked && !again) return; picked = k;
+  tones.forEach((o, j) => { o.classList.toggle('on', j === k); o.setAttribute('aria-pressed', String(j === k)); });
+  tone = k < 0 ? null : TONES[tones[k].textContent]; toneAt = performance.now() / 1000;
+}
+tones.forEach((b, k) => b.addEventListener('click', () => { tapped = true; pick(k, true); }));
+
+// ---------------------------------------------------------------------------
+// the pins: the app's own avatar, each pin with its place, its light, its certainty and how it moves with each
+// expression. The look is the app's (Pins.metal, natural colours); nothing here reshapes or repaints her.
+// ---------------------------------------------------------------------------
+async function loadPins(url) {
+  const res = await fetch(url); if (!res.ok) throw new Error(url);
+  const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const len = new DataView(raw).getUint32(8, true), hd = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 12, len))), n = hd.n;
+  const b = new Uint8Array(raw, 12 + len); let at = 0; const plane = () => b.subarray(at, at += n);
+  // the file runs along the surface (it packs smaller); shuffled here, so any first part of it is an even, thinner head
+  const place = new Uint32Array(n); for (let i = 0; i < n; i++) place[i] = i;
+  let s = 7; for (let i = n - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = s % (i + 1), t = place[i]; place[i] = place[j]; place[j] = t; }
+  const pos = new Int16Array(n * 4), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4), misc = new Uint8Array(n * 4);
+  for (let a = 0; a < 3; a++) { const lo = plane(), hi = plane(); let v = 0; for (let i = 0; i < n; i++) { v = (v + (lo[i] | hi[i] << 8)) << 16 >> 16; pos[place[i] * 4 + a] = v; } }
+  for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) nor[place[i] * 4 + a] = p[i] << 24 >> 24; }
+  for (let a = 0; a < 3; a++) { const p = plane(); let v = 0; for (let i = 0; i < n; i++) { v = (v + p[i]) & 255; col[place[i] * 4 + a] = v; } }
+  for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) misc[place[i] * 4 + a] = p[i]; }
+  const moves = hd.poses.map(() => { const m = new Int8Array(n * 4); for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) m[place[i] * 4 + a] = p[i] << 24 >> 24; } return m; });
+  return { ...hd, pos, nor, col, misc, moves };
+}
+
+const VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in vec3 aMisc;
+layout(location=4) in vec2 aLogo; layout(location=5) in vec4 aRand;
+layout(location=6) in vec3 m0; layout(location=7) in vec3 m1; layout(location=8) in vec3 m2; layout(location=9) in vec3 m3; layout(location=10) in vec3 m4; layout(location=11) in vec3 m5;
+uniform float uTime, uTop, uDist, uFocal, uPin, uGrow, uDis, uLine, uLogoW, uMouth, uSwell, uOpacity, uCut, uThin, uDir;
+uniform float uM[6]; uniform vec3 uTurn, uMid, uEyeL, uEyeR; uniform vec2 uGaze, uRes, uAt, uLogoAt;
+out vec3 vCol; out float vAlpha, vShade, vCert, vEdge, vScan;
+void main() {
+  int fl = int(aMisc.z + .5);
+  bool unseen = (fl & 64) != 0;
+  vec3 d = m0 * uM[0] + m1 * uM[1] + m2 * uM[2] + m3 * uM[3] + m4 * uM[4] + m5 * uM[5];
+  float moved = length(d);
+  bool hidden = ((fl & 1) != 0 && moved > .001) || ((fl & 2) != 0 && moved <= .001) || ((fl & 4) != 0 && uMouth < .03);
+  vec3 near = abs(aPos.x - uEyeL.x) < abs(aPos.x - uEyeR.x) ? uEyeL : uEyeR;
+  if ((fl & 8) != 0 && abs(aPos.y + d.y - near.y) >= abs(aPos.y - near.y) - .0005) hidden = true;
+  if (hidden) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
+  vec3 p = aPos + d, n = normalize(aNor + 1e-5);
+  if ((fl & 16) != 0) {   // the eyes turn in their sockets
+    vec3 e = p - near; float a = uGaze.x, b = uGaze.y;
+    e = vec3(cos(a) * e.x + sin(a) * e.z, e.y, cos(a) * e.z - sin(a) * e.x); n = vec3(cos(a) * n.x + sin(a) * n.z, n.y, cos(a) * n.z - sin(a) * n.x);
+    e = vec3(e.x, cos(b) * e.y + sin(b) * e.z, cos(b) * e.z - sin(b) * e.y); p = near + e;
+  }
+  // the head turns on the neck; the shoulders follow a little
+  float on = mix(.3, 1., smoothstep(-.13, -.05, p.y)); vec3 t = uTurn * on, o = vec3(0., -.075, -.035);
+  mat3 Y = mat3(cos(t.x), 0., -sin(t.x), 0., 1., 0., sin(t.x), 0., cos(t.x));
+  mat3 X = mat3(1., 0., 0., 0., cos(t.y), sin(t.y), 0., -sin(t.y), cos(t.y));
+  mat3 Z = mat3(cos(t.z), sin(t.z), 0., -sin(t.z), cos(t.z), 0., 0., 0., 1.);
+  mat3 R = Z * Y * X; vec3 body = p; p = R * (p - o) + o; n = R * n;
+  float c = aMisc.x;
+  // a sure pin holds still; an unsure one wanders; one the scan never saw drifts
+  float amp = (1. - c) * (1. - c) * .004 + (unseen ? .006 : 0.), w = uTime * (.6 + aRand.w * .8) + aRand.w * 40.;
+  p += n * amp * (.6 + .4 * sin(w)) + vec3(sin(w * 1.3 + aRand.x * 9.), sin(w * 1.7 + aRand.y * 3.), sin(w * 1.1 + aRand.z * 5.)) * amp * .7;
+  // the scan: below its line the pins are still loose in the air; as it passes they find their places
+  float past = (body.y + aRand.x * .012 - uLine) * uDir, loose = uDis * (1. - smoothstep(-.012, .03, past));
+  vec3 out_ = normalize(p - uMid + aRand.xyz * .06);
+  p += (out_ * (0.012 + .045 * aRand.w * aRand.w) + aRand.xyz * .022 + .008 * vec3(sin(uTime * .6 + aRand.x * 20.), cos(uTime * .5 + aRand.y * 20.), 0.)) * loose;
+  vScan = uDis * exp(-pow(((body.y - uLine) * uDir - .02) / .007, 2.));
+  // out of the logo, the nearest first, and back into it at the end
+  float far = clamp(length(p.xy) / .2, 0., 1.), k = clamp((uGrow - .4 * far - .15 * aRand.w) / .45, 0., 1.), g = 1. - pow(1. - k, 3.);
+  float z = uDist - p.z, px = uFocal / z;
+  vec2 at = uAt + p.xy * px, logo = uLogoAt + aLogo * uLogoW * .5;
+  at = mix(logo, at, g) + aRand.xy * uLogoW * .5 * sin(g * 3.14159) * (1. - g);
+  gl_Position = vec4(at / uRes * 2., mix(-.5, clamp((z - uDist) / .5, -.9, .9), g), 1.);
+  float size = uPin * aMisc.y * (1. - .35 * loose) * uSwell * px;
+  gl_PointSize = max(1.5, mix(min(size, uLogoW * .009), size, g));
+  float face = dot(n, normalize(vec3(-p.xy, z)));
+  if (face < -.25 && (fl & 4) == 0 && loose < .01 && g > .99) { gl_Position = vec4(2., 2., 2., 1.); return; }   // behind the head
+  vShade = unseen ? 1. : .62 + .38 * max(dot(n, normalize(vec3(-.3, .45, .85))), 0.);
+  vEdge = 1. - clamp(face, 0., 1.); vCert = c;
+  vCol = mix(vec3(.114, .094, .078), aCol, smoothstep(.05, .7, g));
+  float blink = unseen ? mix(.55, 1., step(.5, fract(sin(aRand.w * 11557. + floor(uTime * 2. + aRand.w * 7.)) * 43758.5))) * .7 : 1.;
+  float there = mix(1., blink * mix(.6, 1., c) * smoothstep(uTop - .335 + uCut, uTop - .245 + uCut, body.y) * (1. - .25 * loose), smoothstep(.0, .5, g));
+  // a pin is there or it is not, by its own chance: half see-through pins stacked into grey bands on the paper
+  vAlpha = 1.; there *= mix(uThin, 1., 1. - smoothstep(.016, .026, length((aPos - near) * vec3(.8, 1.2, .6))));   // still learning: fewer pins, never round the eyes
+  if (there * uOpacity < .03 + .97 * fract(aRand.w * 91.7 + aRand.x * 13.3)) gl_Position = vec4(2., 2., 2., 1.);
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec3 vCol; in float vAlpha, vShade, vCert, vEdge, vScan;
+uniform float uLoud, uLight, uFrame, uR; uniform vec4 uBox; uniform float uFlat;
+out vec4 o;
+void main() {
+  vec2 q = gl_PointCoord * 2. - 1.; float r2 = dot(q, q);
+  float a = vAlpha;
+  if (uFrame > 0.) { vec2 b = abs(gl_FragCoord.xy - uBox.xy) - uBox.zw + uR; float s = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - uR; a *= mix(1., 1. - smoothstep(-1., 1., s), uFrame); }
+  if (r2 > 1. || a < .02) discard;
+  vec3 n = vec3(q.x, -q.y, sqrt(1. - r2)), L = normalize(vec3(-.4, .6, .7));
+  float diff = .35 + .65 * max(dot(n, L), 0.), spec = pow(max(dot(reflect(-L, n), vec3(0., 0., 1.)), 0.), 24.);
+  vec3 c = pow(vCol, vec3(2.2)) * vShade * diff * 1.15 * uLight + vec3(1., .97, .93) * spec * (.25 + .35 * vCert) * .8;
+  c = mix(pow(vCol, vec3(2.2)), c, uFlat);
+  float lum = dot(c, vec3(.2126, .7152, .0722));
+  c = mix(c, vec3(.9, .05, .03) * (.25 + 2.2 * lum), uLoud * (.34 + .5 * vEdge));   // red, only when loud
+  c = mix(c, vec3(.1, .62, .9), vScan * .75);                                      // the scan's line of light
+  c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  o = vec4(c, a * smoothstep(1., .75, r2));
+}`;
+
+function logoPoints() {
+  return new Promise((ok, no) => {
+    const img = new Image(); img.onerror = no; img.src = '/Empress/logo-black.svg';
+    img.onload = () => { const W = 640, H = Math.round(W * 459 / 1024), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data, p = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 120) p.push([x / W - .5, -(y - H / 2) / W]); ok(p); };
+  });
+}
+
+async function start() {
+  const cv = $('#stage'), gl = cv.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  if (!gl || !window.DecompressionStream) throw new Error('no webgl2');
+  const [lily, dots] = await Promise.all([loadPins('/Empress/lily.pins'), logoPoints()]);
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const loc = {}; const U = (k) => k in loc ? loc[k] : (loc[k] = gl.getUniformLocation(pr, k));
+  const u1 = (k, v) => gl.uniform1f(U(k), v), u2 = (k, a, b) => gl.uniform2f(U(k), a, b), u3 = (k, v) => gl.uniform3f(U(k), v[0], v[1], v[2]);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.clearColor(0xf4 / 255, 0xf1 / 255, 0xea / 255, 1);
+
+  function upload(h) {   // one head to the graphics chip
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const put = (i, a, size, type, norm, stride) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, type, norm, stride, 0); };
+    // the places in metres; the certainty 0 to 1, the size a share of a pin, the flags whole: scaled here once
+    const P = new Float32Array(h.n * 3), M = new Float32Array(h.n * 3), Lg = new Int16Array(h.n * 2), Rn = new Int8Array(h.n * 4);
+    let s = 11; const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < h.n; i++) { for (let a = 0; a < 3; a++) P[i * 3 + a] = h.pos[i * 4 + a] / 32767 * h.scale;
+      M[i * 3] = h.misc[i * 4] / 248; M[i * 3 + 1] = h.misc[i * 4 + 1] / 50; M[i * 3 + 2] = h.misc[i * 4 + 2];
+      const q = dots[r() * dots.length | 0]; Lg[i * 2] = q[0] * 65534; Lg[i * 2 + 1] = q[1] * 65534;
+      for (let a = 0; a < 3; a++) Rn[i * 4 + a] = (r() * 2 - 1) * 127; Rn[i * 4 + 3] = r() * 127; }
+    put(0, P, 3, gl.FLOAT, false, 0); put(1, h.nor, 3, gl.BYTE, true, 4); put(2, h.col, 3, gl.UNSIGNED_BYTE, true, 4); put(3, M, 3, gl.FLOAT, false, 0);
+    put(4, Lg, 2, gl.SHORT, true, 0); put(5, Rn, 4, gl.BYTE, true, 0);
+    h.moves.forEach((m, k) => put(6 + k, m, 3, gl.BYTE, true, 4));
+    if (!h.moves.length) for (let k = 0; k < 6; k++) gl.vertexAttrib3f(6 + k, 0, 0, 0);
+    h.vao = vao; h.moves = h.moves.length; delete h.pos; delete h.nor; delete h.col; delete h.misc; return h;
+  }
+  upload(lily);
+  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=3').then((h) => { lee = upload(h); }).catch(() => {}); };
+
+  // the viewer stands where the app's does, 29 cm from the nose (its PinLook.viewDistance), so her proportions are the app's
+  const DIST = lily.noseZ + +(Q.get('d') || .29), TALL = .335;
+  let PR = Math.min(devicePixelRatio || 1, 2), share = 1, W, H;
+  function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * PR); cv.height = Math.round(H * PR); gl.viewport(0, 0, cv.width, cv.height); placeLogo(); }
+  const logoW = () => Math.min(wide() ? innerWidth * .26 : innerWidth * .56, innerHeight * .5);
+  const logo = $('#logo');
+  function placeLogo() { const k = keys()[0]; logo.style.width = logoW() + 'px'; logo.style.left = k.cx * innerWidth + 'px'; logo.style.top = k.cy * innerHeight + 'px'; }
+  size(); addEventListener('resize', size);
+
+  // she looks towards the pointer, or wanders gently where there is none
+  let mx = 0, my = 0, seenPointer = -9, now = 0;
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; seenPointer = now; }, { passive: true });
+
+  const face = { smile: 0, blink: 0, open: 0, round: 0, browUp: 0, browDown: 0 }, cur = { yaw: 0, pitch: 0, roll: 0, gx: 0, gy: 0, loud: 0, big: [1, 1] };
+  let nextBlink = 3.2, blinkAt = -9, first = performance.now(), last = first, slow = 0, count = 0;
+  const frameEl = $('#frame'), GROW = 1.9;
+  const dbg = Q.has('t');   // ?t= draws one still moment, for checking
+
+  function draw(h, s) {
+    gl.bindVertexArray(h.vao);
+    u1('uTop', h.top); u3('uMid', h.mid); u3('uEyeL', h.eyeL); u3('uEyeR', h.eyeR);
+    const focal = s.h * innerHeight * PR / TALL * DIST;
+    u1('uDist', h === lily ? DIST : h.noseZ + .29); u1('uFocal', h === lily ? focal : focal / DIST * (h.noseZ + .29)); u1('uPin', s.pin); u1('uGrow', s.grow); u1('uDis', s.dis); u1('uLine', s.line); u1('uDir', s.dir);
+    u2('uAt', (s.cx - .5) * innerWidth * PR, (cv.height / 2 - s.cy * innerHeight * PR) + .025 * focal / DIST);
+    u2('uLogoAt', (s.lx - .5) * innerWidth * PR, cv.height / 2 - s.ly * innerHeight * PR);
+    u1('uLogoW', logoW() * PR); u2('uRes', cv.width, cv.height); u1('uFlat', s.flat);
+    gl.uniform3f(U('uTurn'), s.yaw, s.pitch, s.roll); u2('uGaze', s.gx, s.gy);
+    const f = s.face, z = h.poses; gl.uniform1fv(U('uM'), [f.smile * z[0], f.blink * z[1], f.open * z[2], f.round * z[3], f.browUp * z[4], f.browDown * z[5]]);
+    u1('uMouth', f.open); u1('uLoud', s.loud); u1('uOpacity', s.op); u1('uCut', s.cut); u1('uThin', h === lily ? s.thin : 1); u1('uLight', s.light); u1('uTime', now); u1('uSwell', 1 / Math.sqrt(share));
+    gl.drawArrays(gl.POINTS, 0, h.n * share | 0);
+  }
+
+  // the friend is his own person: his own blinks, glances, nods and smiles, never in step with hers. The two take turns
+  // to talk (silently), nine seconds a round: he asks, she answers
+  const him = { smile: .5, blink: 0, open: 0, round: 0, browUp: 0, browDown: 0, yaw: -12, pitch: 0, roll: 0, gx: 0, gy: 0, blinkAt: -9, next: 0, lookAt: 0, lx: 0, ly: 0 };
+  const words = (t, a, b, f) => t > a && t < b ? (.16 + .72 * Math.abs(Math.sin(t * f) * Math.sin(t * f * .43 + .7))) * smooth(a, a + .2, t) * (1 - smooth(b - .3, b, t)) : 0;
+  const round = () => now % 9;
+  function friend(dt) {
+    if (REDUCED) { him.smile = .5; return; }
+    const t = round(), ease = (k) => dbg ? 1 : 1 - Math.exp(-dt * k), talks = t > .3 && t < 3.9, hears = t > 4.6 && t < 8.4;
+    if (now > him.next) { if (him.next) him.blinkAt = now; him.next = now + (Math.random() < .2 ? .45 : 1.9 + Math.random() * 2.2); }
+    const b = (now - him.blinkAt) / .24; him.blink = b >= 0 && b < 1 ? Math.sin(b * Math.PI) : 0;
+    if (now > him.lookAt) { him.lookAt = now + .9 + Math.random() * 1.8; const at = Math.random() < .6; him.lx = at ? -7 : (Math.random() - .5) * 16; him.ly = at ? 0 : (Math.random() - .5) * 7; }
+    const nod = hears ? 3.2 * Math.max(0, Math.sin(t * 5.2)) * smooth(4.6, 5.2, t) * (1 - smooth(7.6, 8.4, t)) : 0;
+    const want = { smile: talks ? .35 : hears ? .55 + .4 * smooth(6.4, 7.6, t) : .75, open: words(t, .3, 3.9, 8.9), browUp: talks ? .25 + .6 * Math.max(0, Math.sin(t * 2.3)) : hears && t < 5.8 ? .55 : .1,
+      yaw: -11 + 9 * Math.sin(now * .83 + 1) + (talks ? 5 * Math.sin(now * 2.1) : 0), pitch: 3 * Math.sin(now * .97 + 2) + nod - him.open * 2, roll: 3.4 * Math.sin(now * .61 + .6) + (talks ? 2.4 * Math.sin(now * 1.35) : hears ? 2 : 0) };
+    him.open += (want.open - him.open) * ease(26); for (const k of ['smile', 'browUp']) him[k] += (want[k] - him[k]) * ease(6);
+    for (const k of ['yaw', 'pitch', 'roll']) him[k] += (want[k] - him[k]) * ease(4.5);
+    him.gx += (him.lx - him.gx) * ease(22); him.gy += (him.ly - him.gy) * ease(22);
+  }
+
+  function frame() {
+    if (!dbg) requestAnimationFrame(frame);
+    if (document.hidden) { last = performance.now(); return; }
+    const ts = performance.now(), dt = Math.min(.05, (ts - last) / 1000); 
+    // a phone that cannot keep up draws softer, then with fewer, larger pins
+    if (!dbg && ts - last < 200 && now > 3) { slow += ts - last; if (++count === 45) { const ms = slow / count; slow = count = 0; if (ms > 24) { if (PR > 1.3) { PR = Math.max(1.25, PR * .8); size(); } else if (share > .5) share = .5; } } }
+    last = ts; now = dbg ? +Q.get('t') : (ts - first) / 1000;
+    const ease = (k) => dbg || REDUCED ? 1 : 1 - Math.exp(-dt * k);
+    sy = dbg || REDUCED ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 11)); if (Math.abs(sy - scrollY) < .4) sy = scrollY;
+    if (!shownWords && (now > GROW + .1 || REDUCED || sy > 80)) shownWords = true;
+    const w = where(), K = keys(), a = K[w.i], b = K[Math.min(w.i + 1, K.length - 1)], m = smooth(.12, .9, w.go);
+    const mix = (k) => lerp(a[k] || 0, b[k] || 0, m);
+    showWords(w);
+    if (now > .25 && !logo.classList.contains('gone')) logo.classList.add('gone');
+
+    // her face: neutral to happy and back over seven seconds, as she rests in the app
+    const tn = w.i === SAY && w.go < .5 ? tone : null, el = performance.now() / 1000 - toneAt, talking = tn && el < 2.8;
+    const breath = smooth(0, 1, .5 - .5 * Math.cos(now * 2 * Math.PI / 7));
+    let want = { smile: .25 + .6 * breath, open: 0, round: 0, browUp: 0, browDown: 0 }, lids = 0, roll = 0;
+    if (tn) { want.smile = tn.smile; want.browUp = tn.browUp || 0; want.browDown = tn.browDown || 0; lids = tn.lids || 0; roll = tn.roll; }
+    if (talking) want.open = (.2 + .6 * Math.abs(Math.sin(el * 8.1) * Math.sin(el * 3.7 + .6))) * smooth(0, .2, el) * (1 - smooth(2.4, 2.8, el));
+    // answering: she says it; thinking: she looks up a little
+    const al = performance.now() / 1000 - answerAt; if (asking === 1) { want.smile = .2; want.browUp = .45; }
+    if (asking === 2) { want.smile = .55; if (al < 2.2) want.open = (.15 + .55 * Math.abs(Math.sin(al * 8.4) * Math.sin(al * 3.3 + .5))) * smooth(0, .15, al) * (1 - smooth(1.8, 2.2, al)); }
+    // her ways: still at first, then livelier, and with more of her there, the further the scroll
+    const ways = w.i === WAYS ? w.hold : 1, lively = w.i === WAYS ? smooth(.1, .8, w.hold) * (1 - smooth(.3, .9, w.go)) : 0;
+    if (w.i === WAYS) { want.smile = lerp(0, .9, lively * (.6 + .4 * breath)); want.browUp = lively * .5 * smooth(.2, .9, Math.sin(now * 1.1)); roll = lively * 6 * Math.sin(now * .9); }
+    // with the friend: she listens, then answers
+    if (w.i === CIRCLE && !speaking && !REDUCED) { const t = round(); want.open = Math.max(want.open, words(t, 4.7, 8.2, 8.1) * (1 - smooth(0, .3, w.go))); want.smile = t < 4.4 ? .75 : .45; want.browUp = t > 2.4 && t < 4.2 ? .45 : .1; roll = t < 4.4 ? 2 : -1; }
+    if (w.i === CALL) want.smile = .5 + .3 * breath;
+    bar.style.setProperty('--p', tn ? clamp(el / 2.8) : 0);
+    if (speaking || Q.has('say')) { const t = Q.has('say') ? +Q.get('say') : audio.currentTime; want.open = track(SPEECH.open, t) * .8; want.round = track(SPEECH.round, t) * .8;
+      const k = SPEECH.say.findIndex(([s, e]) => t < e + .2); want.smile = k % 2 === 0 ? .55 : .3; if (k === 0 || k === SPEECH.say.length - 1) want.smile = .8; want.browUp = k === 3 ? .4 : .1; roll = k % 2 ? 1.5 : -1.5;
+      const L = LINES.find(([s, e]) => t < e + .1); say(L ? L[2] : ''); }
+    const voice = (a === K[VOICE] ? 1 - smooth(0, .4, w.go) : 0) + (b === K[VOICE] && a !== K[VOICE] ? smooth(.6, 1, w.go) : 0);
+    let loud = 0;
+    if (voice > 0 && !speaking) { const l = loudness(now) * voice; want.open = Math.max(want.open, smooth(.12, 1, l) * .85); want.smile *= .5; loud = smooth(.6, .92, l); }
+    if (REDUCED) { want.smile = Math.min(want.smile, .35); if (!speaking && !mic) { want.open = 0; loud = 0; } }
+    const quick = ease(26), soft = ease(6);
+    face.open += (want.open - face.open) * quick; face.round += (want.round - face.round) * quick;
+    for (const k of ['smile', 'browUp', 'browDown']) face[k] += (want[k] - face[k]) * soft;
+    if (!REDUCED && now > nextBlink) { blinkAt = now; nextBlink = now + 2.6 + Math.random() * 3; }
+    const bk = (now - blinkAt) / .2; face.blink = Math.max(lids, bk >= 0 && bk < 1 ? Math.sin(bk * Math.PI) : 0) * (dbg && !lids ? 0 : 1);
+    cur.loud += (loud - cur.loud) * ease(loud > cur.loud ? 20 : 5);
+
+    // where she looks
+    const cx = mix('cx'), cy = mix('cy'), h = mix('h'), base = mix('yaw');
+    let gx = Math.sin(now * .31) * .5, gy = Math.sin(now * .23 + 1) * .3;
+    if (now - seenPointer < 6 && matchMedia('(hover: hover)').matches) { gx = clamp((mx - cx * innerWidth) / (innerWidth * .5), -1, 1); gy = clamp((my - (cy - .06) * innerHeight) / (innerHeight * .5), -1, 1); }
+    if (asking === 1) { gx = .35; gy = -1; }
+    gx += lively * .8 * Math.sin(now * .75); gy += lively * .5 * Math.sin(now * 1.5);
+    if (w.i === DAYS && wide()) { gx = Math.max(gx, .35); gy = -.25 + .22 * fourth; }
+    if (REDUCED || dbg) gx = gy = 0;
+    const D = Math.PI / 180, turn = ease(3.2), look = ease(9);
+    cur.yaw += ((base + gx * 13) * D - cur.yaw) * turn; cur.pitch += ((gy * 7 - face.open * 1.5) * D - cur.pitch) * turn; cur.roll += ((roll + Math.sin(now * .4) * (REDUCED || dbg ? 0 : .8)) * D - cur.roll) * turn;
+    cur.gx += (gx * 11 * D - cur.gx) * look; cur.gy += (-gy * 6 * D - cur.gy) * look;
+
+    // the scan: she loosens on the way in, then a line of light passes down her and every pin finds its place
+    const inScan = w.i === SCAN, dis = REDUCED ? 0 : w.i === HERO ? smooth(.15, .8, w.go) : inScan ? 1 - smooth(.86, .94, w.hold) : 0;
+    const line = w.i === HERO && FLOW > 0 ? -.17 : inScan ? FLOW > 0 ? lerp(-.17, .15, smooth(.02, .82, w.hold)) : lerp(.15, -.24, smooth(.08, .84, w.hold)) : .15;
+    const out = b.logo && !a.logo ? w.go : a.logo ? 1 : 0;
+    const grow = (REDUCED ? 1 : smooth(0, 1, (now - .25) / GROW)) * (1 - smooth(.05, .95, out));
+    const frameOn = mix('frame') ** 2;
+    if (frameOn > .01) {
+      const fh = h * innerHeight * (wide() ? 1.02 : 1.0), fw = fh * .78, x = cx * innerWidth - fw / 2, y = cy * innerHeight - fh / 2;
+      frameEl.style.cssText = `opacity:${smooth(.4, 1, frameOn)};width:${fw}px;height:${fh}px;transform:translate(${x}px,${y}px)`;
+      gl.uniform4f(U('uBox'), cx * innerWidth * PR, cv.height - cy * innerHeight * PR, (fw / 2 - 7) * PR, (fh / 2 - 7) * PR); u1('uR', 27 * PR);
+    } else frameEl.style.opacity = 0;
+    u1('uFrame', smooth(.3, .9, frameOn));
+
+    const few = .34, thin = REDUCED ? 1 : w.i === VOICE ? lerp(1, few, smooth(.2, .9, w.go)) : w.i === WAYS ? lerp(few, 1, smooth(.05, .85, ways)) : 1;
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const s = { face, cx, cy: frameOn > .01 ? cy + .035 * h * frameOn : cy, h, grow, dis, line, dir: -FLOW, yaw: cur.yaw, pitch: cur.pitch, roll: cur.roll, gx: cur.gx, gy: cur.gy, loud: cur.loud, op: 1, thin, pin: .0024, light: LIGHT, cut: .055 * mix('lee'), lx: out ? K[END].cx : K[0].cx, ly: out ? K[END].cy : K[0].cy, flat: smooth(0, .6, grow) };
+    draw(lily, s);
+    // a friend's avatar beside hers
+    if (w.i >= SAY && !fetchLee.done) fetchLee();
+    const beside = mix('lee'); if (beside > .02) friend(dt);
+    if (lee && beside > .02 && grow > .8) { const back = out > 0;
+      draw(lee, { ...s, h: h * 1.16, cx: 1 - K[CIRCLE].cx, cy: cy + (REDUCED ? 0 : FLOW * (1 - beside) * (w.i >= CIRCLE ? -1.2 : 1.2)), dis: 0, line: 9, dir: 1, op: back ? 1 - smooth(.1, .4, out) : smooth(.1, .6, beside) * smooth(.8, 1, grow), grow: 1, face: him, yaw: him.yaw * D, pitch: him.pitch * D, roll: him.roll * D, gx: him.gx * D, gy: him.gy * D, loud: 0, pin: .0024, light: LIGHT, flat: 1 }); }
+  }
+  const LIGHT = +(Q.get('light') || 2);   // the page's light on her, brighter than the app's for the off white paper
+  window.stageFrame = frame;
+  first = last = performance.now(); frame();
+}
+start().catch((e) => { console.warn(e); document.body.classList.add('flat'); $('#still').src = '/Empress/lily.webp'; shownWords = true;
+  const f = () => { sy = scrollY; const w = where(); showWords(w); $('#still').style.opacity = w.i === CIRCLE || w.i === END ? 0 : 1; }; f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); });
+
+// ---------------------------------------------------------------------------
+// the title's colour bars, 0.6 seconds after it opens and every four to five after that
+// ---------------------------------------------------------------------------
+if (!REDUCED) {
+  const title = $('#title'), tick = () => { title.classList.add('g'); setTimeout(() => title.classList.remove('g'), 340); setTimeout(tick, 4000 + Math.random() * 1000); };
+  setTimeout(tick, 2700);
+}
+$('#down').addEventListener('click', () => scrollTo({ top: STEPS[SCAN].offsetTop + innerHeight * .1, behavior: REDUCED ? 'auto' : 'smooth' }));
+$('#toJoin').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: STEPS[END].offsetTop, behavior: REDUCED ? 'auto' : 'smooth' }); });
+
+// ---------------------------------------------------------------------------
+// the waitlist: one field
+// ---------------------------------------------------------------------------
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, status = $('#status');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) { status.textContent = 'That email looks unfinished.'; f.email.focus(); return; }
+  status.textContent = 'Saving your place.';
+  try {
+    const res = await fetch('/Empress/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
+    if (!res.ok) throw new Error(res.status);
+    status.textContent = 'You are on the list.'; f.reset();
+  } catch (err) { status.textContent = 'That did not go through. Please try again.'; }
+});
+</script>
+</body>
+</html>
