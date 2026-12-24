@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="/Empress/favicon.svg">
 <link rel="apple-touch-icon" href="/Empress/apple-touch-icon.png">
 <link rel="preload" href="/Empress/gruppo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/Empress/lily.pins" as="fetch" crossorigin>
+<link rel="preload" href="/Empress/lily.pins?v=2" as="fetch" crossorigin>
 <style>
   @font-face { font-family: 'Gruppo'; src: url('/Empress/gruppo.woff2') format('woff2'); font-display: block; }
   :root {
@@ -81,7 +81,10 @@
 
   .slogan.talk { font-size: clamp(1rem, 4.7vw, 1.75rem); letter-spacing: 0.02em; line-height: calc(1.45 * clamp(1.25rem, 5.2vw, 1.75rem)); white-space: nowrap; }
 
-  #logo { position: fixed; z-index: 0; left: 50%; top: 40%; width: 200px; transform: translate(-50%, -50%); pointer-events: none; animation: blink 1.4s ease .3s infinite; }
+  /* the logo while she loads: here from the first moment, and never moved. LOGO_Y and logoW() below say the same, so her pins
+     leave from exactly where it stands */
+  #logo { position: fixed; z-index: 0; left: 50%; top: 29vh; top: 29svh; width: min(56vw, 50vh); width: min(56vw, 50svh); transform: translate(-50%, -50%); pointer-events: none; animation: blink 1.4s ease .3s infinite; }
+  @media (min-width: 820px) { #logo { width: min(26vw, 50vh); width: min(26vw, 50svh); } }
   #logo.gone { display: none; }
   @keyframes blink { 0%, 40%, 100% { transform: translate(-50%, -50%) scaleY(1); } 50% { transform: translate(-50%, -50%) scaleY(0.06); } 60% { transform: translate(-50%, -50%) scaleY(1); } }
 
@@ -152,7 +155,7 @@
     <p class="line what">Your hologram, in your own voice, for the people you trust.</p>
     <div class="row">
       <button class="glass" id="meet" type="button">Meet Lily</button>
-      <a class="glass ink" href="#join" id="toJoin" aria-label="Join the waitlist">Join</a>
+
     </div>
     <button class="down" id="down" type="button" aria-label="See what Empress does"><svg viewBox="0 0 28 14" aria-hidden="true"><path d="M2 2l12 9L26 2"/></svg></button>
   </div></section>
@@ -387,21 +390,39 @@ tones.forEach((b, k) => b.addEventListener('click', () => { tapped = true; pick(
 // the pins: the app's own avatar, each pin with its place, its light, its certainty and how it moves with each
 // expression. The look is the app's (Pins.metal, natural colours); nothing here reshapes or repaints her.
 // ---------------------------------------------------------------------------
-async function loadPins(url) {
+// Lily's file holds an even third of her pins first, so on a slow connection she can be shown before the rest is here
+async function loadPins(url, early) {
   const res = await fetch(url); if (!res.ok) throw new Error(url);
-  const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const len = new DataView(raw).getUint32(8, true), hd = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 12, len))), n = hd.n;
-  const b = new Uint8Array(raw, 12 + len); let at = 0; const plane = () => b.subarray(at, at += n);
+  const from = res.body.pipeThrough(new DecompressionStream('gzip')).getReader(); let buf = new Uint8Array(1 << 20), got = 0, hd = null, start = 0;
+  for (;;) {
+    const { done, value } = await from.read(); if (done) break;
+    if (got + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, got + value.length)); more.set(buf.subarray(0, got)); buf = more; }
+    buf.set(value, got); got += value.length;
+    if (!hd && got > 12) { const len = new DataView(buf.buffer).getUint32(8, true); if (got >= 12 + len) { start = 12 + len; hd = JSON.parse(new TextDecoder().decode(buf.subarray(12, start))); } }
+    if (early && hd && hd.parts.length > 1 && got >= start + 33 * hd.parts[0]) { early({ ...unpack(hd, buf.subarray(start), hd.parts.slice(0, 1)), share: hd.parts[0] / hd.n }); early = null; }
+  }
+  if (!hd || got < start + 33 * hd.n) throw new Error(url + ' cut short');
+  return { ...unpack(hd, buf.subarray(start), hd.parts), share: 1 };
+}
+function unpack(hd, b, parts) {
+  const n = parts.reduce((a, k) => a + k, 0);
   // the file runs along the surface (it packs smaller); shuffled here, so any first part of it is an even, thinner head
   const place = new Uint32Array(n); for (let i = 0; i < n; i++) place[i] = i;
   let s = 7; for (let i = n - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = s % (i + 1), t = place[i]; place[i] = place[j]; place[j] = t; }
   const pos = new Int16Array(n * 4), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4), misc = new Uint8Array(n * 4);
-  for (let a = 0; a < 3; a++) { const lo = plane(), hi = plane(); let v = 0; for (let i = 0; i < n; i++) { v = (v + (lo[i] | hi[i] << 8)) << 16 >> 16; pos[place[i] * 4 + a] = v; } }
-  for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) nor[place[i] * 4 + a] = p[i] << 24 >> 24; }
-  for (let a = 0; a < 3; a++) { const p = plane(); let v = 0; for (let i = 0; i < n; i++) { v = (v + p[i]) & 255; col[place[i] * 4 + a] = v; } }
-  for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) misc[place[i] * 4 + a] = p[i]; }
-  const moves = hd.poses.map(() => { const m = new Int8Array(n * 4); for (let a = 0; a < 3; a++) { const p = plane(); for (let i = 0; i < n; i++) m[place[i] * 4 + a] = p[i] << 24 >> 24; } return m; });
-  return { ...hd, pos, nor, col, misc, moves };
+  const moves = hd.poses.map(() => new Int8Array(n * 4));
+  let at = 0, k0 = 0;
+  for (const k of parts) {
+    const to = place.subarray(k0, k0 += k), plane = () => b.subarray(at, at += k), put = (into, a, sign) => { const p = plane(); for (let i = 0; i < k; i++) into[to[i] * 4 + a] = sign ? p[i] << 24 >> 24 : p[i]; };
+    for (let a = 0; a < 3; a++) { const lo = plane(), hi = plane(); let v = 0; for (let i = 0; i < k; i++) { v = (v + (lo[i] | hi[i] << 8)) << 16 >> 16; pos[to[i] * 4 + a] = v; } }
+    for (let a = 0; a < 3; a++) put(nor, a, true);
+    // the colours: green, and how far red and blue are from it
+    const pr = plane(), pg = plane(), pb = plane(); let vr = 0, vg = 0, vb = 0;
+    for (let i = 0; i < k; i++) { vr = (vr + pr[i]) & 255; vg = (vg + pg[i]) & 255; vb = (vb + pb[i]) & 255; const o = to[i] * 4; col[o] = (vr + vg) & 255; col[o + 1] = vg; col[o + 2] = (vb + vg) & 255; }
+    for (let a = 0; a < 3; a++) put(misc, a, false);
+    for (const m of moves) for (let a = 0; a < 3; a++) put(m, a, true);
+  }
+  return { ...hd, n, pos, nor, col, misc, moves };
 }
 
 const VERT = `#version 300 es
@@ -497,7 +518,9 @@ async function start() {
   // a phone may take the graphics away while the page is in the background: when it gives them back, start afresh, in the same place
   cv.addEventListener('webglcontextlost', (e) => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
   if (!gl || !window.DecompressionStream) throw new Error('no webgl2');
-  const [lily, dots] = await Promise.all([loadPins('/Empress/lily.pins'), logoPoints()]);
+  // all of her if she is here within a moment of her first third; otherwise that third, in larger pins, until the rest comes
+  const whole = loadPins('/Empress/lily.pins?v=2', (h) => third(h)); let third; const some = new Promise((ok) => { third = ok; }).then((h) => Q.has('t') ? whole : new Promise((ok) => setTimeout(ok, 500, h)));
+  const [lily, dots] = await Promise.all([Promise.race([whole, some]), logoPoints()]);
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
@@ -508,8 +531,8 @@ async function start() {
   gl.clearColor(0xf4 / 255, 0xf1 / 255, 0xea / 255, 1);
 
   function upload(h) {   // one head to the graphics chip
-    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    const put = (i, a, size, type, norm, stride) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, type, norm, stride, 0); };
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao); h.bin = [];
+    const put = (i, a, size, type, norm, stride) => { const b = gl.createBuffer(); h.bin.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, type, norm, stride, 0); };
     // the places in metres; the certainty 0 to 1, the size a share of a pin, the flags whole: scaled here once
     const P = new Float32Array(h.n * 3), M = new Float32Array(h.n * 3), Lg = new Int16Array(h.n * 2), Rn = new Int8Array(h.n * 4);
     let s = 11; const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -524,15 +547,16 @@ async function start() {
     h.vao = vao; h.moves = h.moves.length; delete h.pos; delete h.nor; delete h.col; delete h.misc; return h;
   }
   upload(lily);
-  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=3').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
+  if (lily.share < 1) whole.then((h) => { const old = lily.vao, bin = lily.bin; upload(h); lily.vao = h.vao; lily.bin = h.bin; lily.n = h.n; lily.share = 1; gl.deleteVertexArray(old); bin.forEach((x) => gl.deleteBuffer(x)); }).catch(() => {});
+  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=4').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
 
   // the viewer stands where the app's does, 29 cm from the nose (its PinLook.viewDistance), so her proportions are the app's
   const DIST = lily.noseZ + +(Q.get('d') || .29), TALL = .335;
   let PR = Math.min(devicePixelRatio || 1, 2), share = 1, W, H;
-  function size() { W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * PR) && cv.height === Math.round(H * PR)) return placeLogo(); cv.width = Math.round(W * PR); cv.height = Math.round(H * PR); gl.viewport(0, 0, cv.width, cv.height); placeLogo(); }
+  function size() { W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * PR) && cv.height === Math.round(H * PR)) return; cv.width = Math.round(W * PR); cv.height = Math.round(H * PR); gl.viewport(0, 0, cv.width, cv.height); }
   const logoW = () => Math.min(wide() ? innerWidth * .26 : innerWidth * .56, VH * .5);
   const logo = $('#logo');
-  function placeLogo() { const k = keys()[0]; logo.style.width = logoW() + 'px'; logo.style.left = k.cx * innerWidth + 'px'; logo.style.top = k.cy * VH + 'px'; }
+  const LOGO_Y = .29;
   size(); addEventListener('resize', size);
 
   // she looks towards the pointer, or wanders gently where there is none
@@ -554,7 +578,7 @@ async function start() {
     u1('uLogoW', logoW() * PR); u2('uRes', cv.width, cv.height); u1('uFlat', s.flat);
     gl.uniform3f(U('uTurn'), s.yaw, s.pitch, s.roll); u2('uGaze', s.gx, s.gy);
     const f = s.face, z = h.poses; gl.uniform1fv(U('uM'), [f.smile * z[0], f.blink * z[1], f.open * z[2], f.round * z[3], f.browUp * z[4], f.browDown * z[5]]);
-    u1('uMouth', f.open); u1('uLoud', s.loud); u1('uOpacity', s.op); u1('uCut', s.cut); u1('uThin', h === lily ? s.thin : 1); u1('uLight', s.light); u1('uTime', now); u1('uSwell', 1 / Math.sqrt(share));
+    u1('uMouth', f.open); u1('uLoud', s.loud); u1('uOpacity', s.op); u1('uCut', s.cut); u1('uThin', h === lily ? s.thin : 1); u1('uLight', s.light); u1('uTime', now); u1('uSwell', 1 / Math.sqrt(share * h.share));
     gl.drawArrays(gl.POINTS, 0, h.n * share | 0);
   }
 
@@ -593,7 +617,6 @@ async function start() {
     const w = where(), K = keys(), a = K[w.i], b = K[Math.min(w.i + 1, K.length - 1)], m = smooth(.12, .9, w.go);
     const mix = (k) => lerp(a[k] || 0, b[k] || 0, m);
     showWords(w);
-    if (now > .25 && !logo.classList.contains('gone')) logo.classList.add('gone');
 
     // her face: neutral to happy and back over seven seconds, as she rests in the app
     const tn = w.i === SAY && w.go < .5 ? tone : null, el = performance.now() / 1000 - toneAt, talking = tn && el < 2.8;
@@ -652,7 +675,7 @@ async function start() {
 
     const few = .34, thin = REDUCED ? 1 : w.i === VOICE ? lerp(1, few, smooth(.2, .9, w.go)) : w.i === WAYS ? lerp(few, 1, smooth(.05, .85, ways)) : 1;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const s = { face, cx, cy: frameOn > .01 ? cy + .035 * h * frameOn : cy, h, grow, dis, line, dir: -FLOW, yaw: cur.yaw, pitch: cur.pitch, roll: cur.roll, gx: cur.gx, gy: cur.gy, loud: cur.loud, op: 1, thin, pin: .0024, light: LIGHT, cut: .055 * mix('lee'), lx: out ? K[END].cx : K[0].cx, ly: out ? K[END].cy : K[0].cy, flat: smooth(0, .6, grow) };
+    const s = { face, cx, cy: frameOn > .01 ? cy + .035 * h * frameOn : cy, h, grow, dis, line, dir: -FLOW, yaw: cur.yaw, pitch: cur.pitch, roll: cur.roll, gx: cur.gx, gy: cur.gy, loud: cur.loud, op: 1, thin, pin: .0024, light: LIGHT, cut: .055 * mix('lee'), lx: out ? K[END].cx : .5, ly: out ? K[END].cy : LOGO_Y, flat: smooth(0, .6, grow) };
     draw(lily, s);
     // a friend's avatar beside hers
     if (w.i >= SCAN && !fetchLee.done) fetchLee();
@@ -662,7 +685,10 @@ async function start() {
   }
   const LIGHT = +(Q.get('light') || 2);   // the page's light on her, brighter than the app's for the off white paper
   window.stageFrame = frame;
-  first = last = performance.now(); frame();
+  // the logo blinks while it waits: let it finish opening, then in one and the same frame the pins take its place
+  const an = logo.getAnimations ? logo.getAnimations()[0] : null, at = an && an.playState === 'running' ? an.effect.getComputedTiming().progress || 0 : 0;
+  if (!dbg && at > .38 && at < .62) await new Promise((ok) => setTimeout(ok, (.62 - at) * 1400));
+  first = last = performance.now(); frame(); logo.classList.add('gone');
 }
 start().catch((e) => { console.warn(e); document.body.classList.add('flat'); $('#still').src = '/Empress/lily.webp'; shownWords = true;
   const f = () => { sy = scrollY; const w = where(); showWords(w); $('#still').style.opacity = w.i === CIRCLE || w.i === END ? 0 : 1; }; f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); });
@@ -671,11 +697,10 @@ start().catch((e) => { console.warn(e); document.body.classList.add('flat'); $('
 // the title's colour bars, 0.6 seconds after it opens and every four to five after that
 // ---------------------------------------------------------------------------
 if (!REDUCED) {
-  const title = $('#title'), tick = () => { title.classList.add('g'); setTimeout(() => title.classList.remove('g'), 340); setTimeout(tick, 4000 + Math.random() * 1000); };
-  setTimeout(tick, 2700);
+  // only when it is tapped, as in the app: never by itself
+  const title = $('#title'); title.addEventListener('click', () => { title.classList.remove('g'); void title.offsetWidth; title.classList.add('g'); setTimeout(() => title.classList.remove('g'), 340); });
 }
 $('#down').addEventListener('click', () => scrollTo({ top: STEPS[SCAN].offsetTop + VH * .1, behavior: REDUCED ? 'auto' : 'smooth' }));
-$('#toJoin').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: STEPS[END].offsetTop, behavior: REDUCED ? 'auto' : 'smooth' }); });
 
 // ---------------------------------------------------------------------------
 // the waitlist: one field
