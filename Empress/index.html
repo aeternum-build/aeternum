@@ -63,12 +63,13 @@
   .step.say, .step.days { height: 280vh; }
   .step.call { height: 170vh; }
   .step.hero { height: 160vh; }
-  .step.end { height: 100vh; height: 100svh; }
+  .step.end { height: 100vh; height: 100lvh; }
   .words {
-    position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 7vw calc(5svh + env(safe-area-inset-bottom)); text-align: center;
+    position: fixed; z-index: 1; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; pointer-events: none; padding: 0 7vw calc(5svh + env(safe-area-inset-bottom)); text-align: center;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
     opacity: 0; visibility: hidden;
   }
+  .words > * { pointer-events: auto; }
   .end .words { position: absolute; }
   h1 { position: relative; font-weight: 400; font-size: clamp(2rem, min(15.5vw, 17vh), 8.2rem); letter-spacing: 0.2em; margin-right: -0.2em; line-height: 0.95; }
   h2 { font-weight: 400; font-size: clamp(2.3rem, 12vw, 6.4rem); line-height: 1; letter-spacing: 0.03em; }
@@ -219,8 +220,6 @@
     </form>
     <p class="note" id="status" aria-live="polite"></p>
     <div class="links">
-      <a href="https://www.instagram.com/empress.app/" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://www.tiktok.com/@empress.app" target="_blank" rel="noopener">TikTok</a>
       <a href="/Empress/investors/">Investors</a>
       <a href="/Empress/privacy/">Privacy</a>
       <a href="/">Aeternum</a>
@@ -237,6 +236,10 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const wide = () => innerWidth >= 820;
+// the screen's height with a phone's address bar showing: it stays the same while the bar slides away, so nothing jumps
+const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(probe);
+let VH = probe.offsetHeight || innerHeight, VW = innerWidth;
+addEventListener('resize', () => { const h = probe.offsetHeight || innerHeight; if (h === VH && innerWidth === VW) return; VH = h; VW = innerWidth; fitted = null; });
 
 // ---------------------------------------------------------------------------
 // where the avatar stands on each page. cx, cy: the middle of the head and shoulders on the screen (shares of it);
@@ -244,7 +247,7 @@ const wide = () => innerWidth >= 820;
 // ---------------------------------------------------------------------------
 const STEPS = $$('.step'), WORDS = STEPS.map((s) => s.querySelector('.words'));
 const [HERO, SCAN, VOICE, WAYS, ASK, SAY, DAYS, CIRCLE, CALL, END] = STEPS.keys();
-let fitted = null; addEventListener('resize', () => { fitted = null; }); document.fonts.ready.then(() => { fitted = null; });
+let fitted = null; document.fonts.ready.then(() => { fitted = null; });
 function keys() {
   if (fitted) return fitted;
   // where the words are under her, she takes what is left above them, so the two never meet
@@ -252,17 +255,17 @@ function keys() {
   K.forEach((k, i) => {
     const el = WORDS[i]; if (el.classList.contains('side') && wide()) return;
     const box = STEPS[i].getBoundingClientRect(), under = Math.min(...[...el.children].filter((c) => c.offsetWidth).map((c) => c.getBoundingClientRect().top)) - (i === END ? box.top : 0);
-    const top = .035, bottom = under / innerHeight - (wide() ? .03 : .025), room = bottom - top;
+    const top = .035, bottom = under / VH - (wide() ? .03 : .025), room = bottom - top;
     if (k.logo) { k.cy = top + room / 2; return; }
     const tall = k.frame ? 1.0 : k.lee ? .86 : i === SCAN ? 1.32 : i ? 1.06 : 1, above = k.frame ? .5 : .48;
     k.h = Math.min(k.h, room / tall); k.cy = top + (room - k.h * tall) * .5 + k.h * above;
   });
-  const pair = K[CIRCLE], room2 = innerWidth * (1 - 2 * pair.cx) / innerHeight;   // the two heads keep a clear space between them
-  pair.h = Math.min(pair.h, room2 * 1.28);
+  const pair = K[CIRCLE], room2 = innerWidth * (1 - 2 * pair.cx) / VH;   // the two heads keep a clear space between them
+  pair.h = Math.min(pair.h, room2 * 1.42);
   return fitted = K;
 }
 function plan() {
-  const p = innerHeight / innerWidth, m = Math.min(1, 1.85 / p);   // a narrow phone: held to its width
+  const p = VH / innerWidth, m = Math.min(1, 1.85 / p);   // a narrow phone: held to its width
   return wide() ? [
     { cx: .5, cy: .325, h: .7, yaw: 0 },
     { cx: .7, cy: .5, h: .92, yaw: -14 },
@@ -291,7 +294,7 @@ function plan() {
 const FLOW = Q.get('flow') === '-1' ? -1 : 1;
 let sy = scrollY;
 function where() {   // the page we are on, how far through it (0 to 1) and how far on the way to the next (0 to 1)
-  const H = innerHeight, y = sy;
+  const H = VH, y = sy;
   let i = 0; while (i < STEPS.length - 1 && y >= STEPS[i + 1].offsetTop) i++;
   const top = STEPS[i].offsetTop, stay = Math.max(0, STEPS[i].offsetHeight - H);
   return { i, hold: stay ? clamp((y - top) / stay) : 1, go: i < STEPS.length - 1 ? clamp((y - top - stay) / H) : 0 };
@@ -355,7 +358,7 @@ $('#mic').addEventListener('click', async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false } });
     if (speaking) hush();
-    const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 1024;
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 1024; if (ac.state === 'suspended') ac.resume();
     ac.createMediaStreamSource(stream).connect(an);   // never connected to the speakers: no sound, nothing sent
     mic = { stream, ac, an, buf: new Float32Array(1024) }; b.textContent = 'Listening'; b.classList.add('on');
   } catch (e) { note.textContent = 'No microphone found.'; }
@@ -456,6 +459,8 @@ void main() {
   float there = mix(1., blink * mix(.6, 1., c) * smoothstep(uTop - .335 + uCut, uTop - .245 + uCut, body.y) * (1. - .25 * loose), smoothstep(.0, .5, g));
   // a pin is there or it is not, by its own chance: half see-through pins stacked into grey bands on the paper
   vAlpha = 1.; there *= mix(uThin, 1., 1. - smoothstep(.016, .026, length((aPos - near) * vec3(.8, 1.2, .6))));   // still learning: fewer pins, never round the eyes
+  // the pins thin out at the very top and foot of the screen, so a head on its way in or out never ends in a straight line
+  float away = (uRes.y * .5 - abs(at.y)) / uRes.y; there *= g < .99 ? 1. : at.y < 0. ? pow(smoothstep(.0, .15, away), 1.6) : smoothstep(.0, .065, away);
   if (there * uOpacity < .03 + .97 * fract(aRand.w * 91.7 + aRand.x * 13.3)) gl_Position = vec4(2., 2., 2., 1.);
 }`;
 const FRAG = `#version 300 es
@@ -489,6 +494,8 @@ function logoPoints() {
 
 async function start() {
   const cv = $('#stage'), gl = cv.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  // a phone may take the graphics away while the page is in the background: when it gives them back, start afresh, in the same place
+  cv.addEventListener('webglcontextlost', (e) => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
   if (!gl || !window.DecompressionStream) throw new Error('no webgl2');
   const [lily, dots] = await Promise.all([loadPins('/Empress/lily.pins'), logoPoints()]);
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
@@ -517,15 +524,15 @@ async function start() {
     h.vao = vao; h.moves = h.moves.length; delete h.pos; delete h.nor; delete h.col; delete h.misc; return h;
   }
   upload(lily);
-  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=3').then((h) => { lee = upload(h); }).catch(() => {}); };
+  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=3').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
 
   // the viewer stands where the app's does, 29 cm from the nose (its PinLook.viewDistance), so her proportions are the app's
   const DIST = lily.noseZ + +(Q.get('d') || .29), TALL = .335;
   let PR = Math.min(devicePixelRatio || 1, 2), share = 1, W, H;
-  function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * PR); cv.height = Math.round(H * PR); gl.viewport(0, 0, cv.width, cv.height); placeLogo(); }
-  const logoW = () => Math.min(wide() ? innerWidth * .26 : innerWidth * .56, innerHeight * .5);
+  function size() { W = cv.clientWidth; H = cv.clientHeight; if (cv.width === Math.round(W * PR) && cv.height === Math.round(H * PR)) return placeLogo(); cv.width = Math.round(W * PR); cv.height = Math.round(H * PR); gl.viewport(0, 0, cv.width, cv.height); placeLogo(); }
+  const logoW = () => Math.min(wide() ? innerWidth * .26 : innerWidth * .56, VH * .5);
   const logo = $('#logo');
-  function placeLogo() { const k = keys()[0]; logo.style.width = logoW() + 'px'; logo.style.left = k.cx * innerWidth + 'px'; logo.style.top = k.cy * innerHeight + 'px'; }
+  function placeLogo() { const k = keys()[0]; logo.style.width = logoW() + 'px'; logo.style.left = k.cx * innerWidth + 'px'; logo.style.top = k.cy * VH + 'px'; }
   size(); addEventListener('resize', size);
 
   // she looks towards the pointer, or wanders gently where there is none
@@ -533,17 +540,17 @@ async function start() {
   addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; seenPointer = now; }, { passive: true });
 
   const face = { smile: 0, blink: 0, open: 0, round: 0, browUp: 0, browDown: 0 }, cur = { yaw: 0, pitch: 0, roll: 0, gx: 0, gy: 0, loud: 0, big: [1, 1] };
-  let nextBlink = 3.2, blinkAt = -9, first = performance.now(), last = first, slow = 0, count = 0;
+  let nextBlink = 3.2, blinkAt = -9, first = performance.now(), last = first, slow = 0, count = 0, was = null, capped = false;
   const frameEl = $('#frame'), GROW = 1.9;
   const dbg = Q.has('t');   // ?t= draws one still moment, for checking
 
   function draw(h, s) {
     gl.bindVertexArray(h.vao);
     u1('uTop', h.top); u3('uMid', h.mid); u3('uEyeL', h.eyeL); u3('uEyeR', h.eyeR);
-    const focal = s.h * innerHeight * PR / TALL * DIST;
+    const focal = s.h * VH * PR / TALL * DIST;
     u1('uDist', h === lily ? DIST : h.noseZ + .29); u1('uFocal', h === lily ? focal : focal / DIST * (h.noseZ + .29)); u1('uPin', s.pin); u1('uGrow', s.grow); u1('uDis', s.dis); u1('uLine', s.line); u1('uDir', s.dir);
-    u2('uAt', (s.cx - .5) * innerWidth * PR, (cv.height / 2 - s.cy * innerHeight * PR) + .025 * focal / DIST);
-    u2('uLogoAt', (s.lx - .5) * innerWidth * PR, cv.height / 2 - s.ly * innerHeight * PR);
+    u2('uAt', (s.cx - .5) * innerWidth * PR, (cv.height / 2 - s.cy * VH * PR) + .025 * focal / DIST);
+    u2('uLogoAt', (s.lx - .5) * innerWidth * PR, cv.height / 2 - s.ly * VH * PR);
     u1('uLogoW', logoW() * PR); u2('uRes', cv.width, cv.height); u1('uFlat', s.flat);
     gl.uniform3f(U('uTurn'), s.yaw, s.pitch, s.roll); u2('uGaze', s.gx, s.gy);
     const f = s.face, z = h.poses; gl.uniform1fv(U('uM'), [f.smile * z[0], f.blink * z[1], f.open * z[2], f.round * z[3], f.browUp * z[4], f.browDown * z[5]]);
@@ -554,14 +561,14 @@ async function start() {
   // the friend is his own person: his own blinks, glances, nods and smiles, never in step with hers. The two take turns
   // to talk (silently), nine seconds a round: he asks, she answers
   const him = { smile: .5, blink: 0, open: 0, round: 0, browUp: 0, browDown: 0, yaw: -12, pitch: 0, roll: 0, gx: 0, gy: 0, blinkAt: -9, next: 0, lookAt: 0, lx: 0, ly: 0 };
-  const words = (t, a, b, f) => t > a && t < b ? (.16 + .72 * Math.abs(Math.sin(t * f) * Math.sin(t * f * .43 + .7))) * smooth(a, a + .2, t) * (1 - smooth(b - .3, b, t)) : 0;
+  const words = (t, a, b, f) => t > a && t < b ? (.2 + .95 * Math.abs(Math.sin(t * f) * Math.sin(t * f * .43 + .7))) * smooth(a, a + .2, t) * (1 - smooth(b - .3, b, t)) : 0;
   const round = () => now % 9;
   function friend(dt) {
     if (REDUCED) { him.smile = .5; return; }
     const t = round(), ease = (k) => dbg ? 1 : 1 - Math.exp(-dt * k), talks = t > .3 && t < 3.9, hears = t > 4.6 && t < 8.4;
     if (now > him.next) { if (him.next) him.blinkAt = now; him.next = now + (Math.random() < .2 ? .45 : 1.9 + Math.random() * 2.2); }
     const b = (now - him.blinkAt) / .24; him.blink = b >= 0 && b < 1 ? Math.sin(b * Math.PI) : 0;
-    if (now > him.lookAt) { him.lookAt = now + .9 + Math.random() * 1.8; const at = Math.random() < .6; him.lx = at ? -7 : (Math.random() - .5) * 16; him.ly = at ? 0 : (Math.random() - .5) * 7; }
+    if (now > him.lookAt) { him.lookAt = now + .9 + Math.random() * 1.8; const at = Math.random() < .6; him.lx = at ? -10 : (Math.random() - .5) * 28; him.ly = at ? 0 : (Math.random() - .5) * 11; }
     const nod = hears ? 3.2 * Math.max(0, Math.sin(t * 5.2)) * smooth(4.6, 5.2, t) * (1 - smooth(7.6, 8.4, t)) : 0;
     const want = { smile: talks ? .35 : hears ? .55 + .4 * smooth(6.4, 7.6, t) : .75, open: words(t, .3, 3.9, 8.9), browUp: talks ? .25 + .6 * Math.max(0, Math.sin(t * 2.3)) : hears && t < 5.8 ? .55 : .1,
       yaw: -11 + 9 * Math.sin(now * .83 + 1) + (talks ? 5 * Math.sin(now * 2.1) : 0), pitch: 3 * Math.sin(now * .97 + 2) + nod - him.open * 2, roll: 3.4 * Math.sin(now * .61 + .6) + (talks ? 2.4 * Math.sin(now * 1.35) : hears ? 2 : 0) };
@@ -575,7 +582,10 @@ async function start() {
     if (document.hidden) { last = performance.now(); return; }
     const ts = performance.now(), dt = Math.min(.05, (ts - last) / 1000); 
     // a phone that cannot keep up draws softer, then with fewer, larger pins
-    if (!dbg && ts - last < 200 && now > 3) { slow += ts - last; if (++count === 45) { const ms = slow / count; slow = count = 0; if (ms > 24) { if (PR > 1.3) { PR = Math.max(1.25, PR * .8); size(); } else if (share > .5) share = .5; } } }
+    if (!dbg && ts - last < 200 && now > 3) { slow += ts - last; if (++count === 45) { const ms = slow / count; slow = count = 0; 
+      // drawing less did not help: the phone itself is holding the page to 30 frames (Low Power Mode), so she stays sharp
+      if (was && ms > was.ms * .85) { PR = was.PR; share = was.share; size(); capped = true; } was = null;
+      if (ms > 24 && !capped) { if (PR > 1.3 || share > .5) was = { ms, PR, share }; if (PR > 1.3) { PR = Math.max(1.25, PR * .8); size(); } else if (share > .5) share = .5; } } }
     last = ts; now = dbg ? +Q.get('t') : (ts - first) / 1000;
     const ease = (k) => dbg || REDUCED ? 1 : 1 - Math.exp(-dt * k);
     sy = dbg || REDUCED ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 11)); if (Math.abs(sy - scrollY) < .4) sy = scrollY;
@@ -598,7 +608,7 @@ async function start() {
     const ways = w.i === WAYS ? w.hold : 1, lively = w.i === WAYS ? smooth(.1, .8, w.hold) * (1 - smooth(.3, .9, w.go)) : 0;
     if (w.i === WAYS) { want.smile = lerp(0, .9, lively * (.6 + .4 * breath)); want.browUp = lively * .5 * smooth(.2, .9, Math.sin(now * 1.1)); roll = lively * 6 * Math.sin(now * .9); }
     // with the friend: she listens, then answers
-    if (w.i === CIRCLE && !speaking && !REDUCED) { const t = round(); want.open = Math.max(want.open, words(t, 4.7, 8.2, 8.1) * (1 - smooth(0, .3, w.go))); want.smile = t < 4.4 ? .75 : .45; want.browUp = t > 2.4 && t < 4.2 ? .45 : .1; roll = t < 4.4 ? 2 : -1; }
+    if (w.i === CIRCLE && !speaking && !REDUCED) { const t = round(); want.open = Math.max(want.open, .8 * words(t, 4.7, 8.2, 8.1) * (1 - smooth(0, .3, w.go))); want.smile = t < 4.4 ? .75 : .45; want.browUp = t > 2.4 && t < 4.2 ? .45 : .1; roll = t < 4.4 ? 2 : -1; }
     if (w.i === CALL) want.smile = .5 + .3 * breath;
     bar.style.setProperty('--p', tn ? clamp(el / 2.8) : 0);
     if (speaking || Q.has('say')) { const t = Q.has('say') ? +Q.get('say') : audio.currentTime; want.open = track(SPEECH.open, t) * .8; want.round = track(SPEECH.round, t) * .8;
@@ -618,7 +628,7 @@ async function start() {
     // where she looks
     const cx = mix('cx'), cy = mix('cy'), h = mix('h'), base = mix('yaw');
     let gx = Math.sin(now * .31) * .5, gy = Math.sin(now * .23 + 1) * .3;
-    if (now - seenPointer < 6 && matchMedia('(hover: hover)').matches) { gx = clamp((mx - cx * innerWidth) / (innerWidth * .5), -1, 1); gy = clamp((my - (cy - .06) * innerHeight) / (innerHeight * .5), -1, 1); }
+    if (now - seenPointer < 6 && matchMedia('(hover: hover)').matches) { gx = clamp((mx - cx * innerWidth) / (innerWidth * .5), -1, 1); gy = clamp((my - (cy - .06) * VH) / (VH * .5), -1, 1); }
     if (asking === 1) { gx = .35; gy = -1; }
     gx += lively * .8 * Math.sin(now * .75); gy += lively * .5 * Math.sin(now * 1.5);
     if (w.i === DAYS && wide()) { gx = Math.max(gx, .35); gy = -.25 + .22 * fourth; }
@@ -634,9 +644,9 @@ async function start() {
     const grow = (REDUCED ? 1 : smooth(0, 1, (now - .25) / GROW)) * (1 - smooth(.05, .95, out));
     const frameOn = mix('frame') ** 2;
     if (frameOn > .01) {
-      const fh = h * innerHeight * (wide() ? 1.02 : 1.0), fw = fh * .78, x = cx * innerWidth - fw / 2, y = cy * innerHeight - fh / 2;
+      const fh = h * VH * (wide() ? 1.02 : 1.0), fw = fh * .78, x = cx * innerWidth - fw / 2, y = cy * VH - fh / 2;
       frameEl.style.cssText = `opacity:${smooth(.4, 1, frameOn)};width:${fw}px;height:${fh}px;transform:translate(${x}px,${y}px)`;
-      gl.uniform4f(U('uBox'), cx * innerWidth * PR, cv.height - cy * innerHeight * PR, (fw / 2 - 7) * PR, (fh / 2 - 7) * PR); u1('uR', 27 * PR);
+      gl.uniform4f(U('uBox'), cx * innerWidth * PR, cv.height - cy * VH * PR, (fw / 2 - 7) * PR, (fh / 2 - 7) * PR); u1('uR', 27 * PR);
     } else frameEl.style.opacity = 0;
     u1('uFrame', smooth(.3, .9, frameOn));
 
@@ -645,10 +655,10 @@ async function start() {
     const s = { face, cx, cy: frameOn > .01 ? cy + .035 * h * frameOn : cy, h, grow, dis, line, dir: -FLOW, yaw: cur.yaw, pitch: cur.pitch, roll: cur.roll, gx: cur.gx, gy: cur.gy, loud: cur.loud, op: 1, thin, pin: .0024, light: LIGHT, cut: .055 * mix('lee'), lx: out ? K[END].cx : K[0].cx, ly: out ? K[END].cy : K[0].cy, flat: smooth(0, .6, grow) };
     draw(lily, s);
     // a friend's avatar beside hers
-    if (w.i >= SAY && !fetchLee.done) fetchLee();
+    if (w.i >= SCAN && !fetchLee.done) fetchLee();
     const beside = mix('lee'); if (beside > .02) friend(dt);
     if (lee && beside > .02 && grow > .8) { const back = out > 0;
-      draw(lee, { ...s, h: h * 1.16, cx: 1 - K[CIRCLE].cx, cy: cy + (REDUCED ? 0 : FLOW * (1 - beside) * (w.i >= CIRCLE ? -1.2 : 1.2)), dis: 0, line: 9, dir: 1, op: back ? 1 - smooth(.1, .4, out) : smooth(.1, .6, beside) * smooth(.8, 1, grow), grow: 1, face: him, yaw: him.yaw * D, pitch: him.pitch * D, roll: him.roll * D, gx: him.gx * D, gy: him.gy * D, loud: 0, pin: .0024, light: LIGHT, flat: 1 }); }
+      draw(lee, { ...s, h: h * 1.16, cx: 1 - K[CIRCLE].cx, cy: cy + (REDUCED ? 0 : FLOW * (1 - beside) * (w.i >= CIRCLE ? -1.2 : 1.2)), dis: 0, line: 9, dir: 1, op: back ? 1 - smooth(.1, .4, out) : smooth(.1, .6, beside) * smooth(.8, 1, grow) * (REDUCED || dbg ? 1 : smooth(0, 700, performance.now() - lee.at)), grow: 1, face: him, yaw: him.yaw * D, pitch: him.pitch * D, roll: him.roll * D, gx: him.gx * D, gy: him.gy * D, loud: 0, pin: .0024, light: LIGHT, flat: 1 }); }
   }
   const LIGHT = +(Q.get('light') || 2);   // the page's light on her, brighter than the app's for the off white paper
   window.stageFrame = frame;
@@ -664,7 +674,7 @@ if (!REDUCED) {
   const title = $('#title'), tick = () => { title.classList.add('g'); setTimeout(() => title.classList.remove('g'), 340); setTimeout(tick, 4000 + Math.random() * 1000); };
   setTimeout(tick, 2700);
 }
-$('#down').addEventListener('click', () => scrollTo({ top: STEPS[SCAN].offsetTop + innerHeight * .1, behavior: REDUCED ? 'auto' : 'smooth' }));
+$('#down').addEventListener('click', () => scrollTo({ top: STEPS[SCAN].offsetTop + VH * .1, behavior: REDUCED ? 'auto' : 'smooth' }));
 $('#toJoin').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: STEPS[END].offsetTop, behavior: REDUCED ? 'auto' : 'smooth' }); });
 
 // ---------------------------------------------------------------------------
