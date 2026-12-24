@@ -349,6 +349,15 @@
   }
   .p-media-ph div:first-child { transform: rotate(16deg); }
   .p-media-ph div:last-child  { transform: rotate(-16deg); border-color: rgba(246, 231, 201, 0.2); }
+  /* a project with its own mark wears it bare, in the colour of its title, above the words */
+  .proj.marked { flex-direction: column; }
+  .proj.marked .p-inner { align-self: stretch; }
+  .p-mark {
+    width: 160px; aspect-ratio: 1024 / 459; margin-left: -2px;   /* the file's own margin, taken back */
+    background: currentColor;
+    -webkit-mask: var(--mark) left center / contain no-repeat;
+    mask: var(--mark) left center / contain no-repeat;
+  }
   .p-inner { flex: 1; min-width: 0; }
   .proj .p-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; }
   .proj .p-name { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 1.3rem; }
@@ -985,7 +994,7 @@
   ];
 
   // project rows (future Supabase `projects` table)
-  // image: url of a logo (null shows the resting emblem) · details: expandable specs text
+  // mark: url of a one colour svg, worn bare above the title · image: url of a logo (null shows the resting emblem) · details: expandable specs text
   const PROJECTS = {
     completed: {
       corporate: [], developer: [], lifestyle: [], everyone: [], fun: [],
@@ -993,7 +1002,7 @@
     inbound: {
       corporate: [], developer: [],
       lifestyle: [
-        { name: 'Empress', image: null,
+        { name: 'Empress', mark: '/Empress/logo.svg', image: null,
           desc: 'Your digital avatar on your iPhone. A holographic replica of you made of thousands of coloured pins, with your face, your expressions and your own voice. It sends messages for you, remembers what matters to you, and grows more like you over time. Coming soon to iPhone.',
           links: [{ platform: 'site', url: '/Empress' }] },
       ],
@@ -1019,8 +1028,8 @@
   const projCards = (items) => items.length
     ? items.map((p, i) => {
       const uid = p.slug || 'p' + i;
-      return '<div class="proj"' + (p.slug ? ' data-slug="' + p.slug + '" onclick="projOpen(event,this)"' : '') + '>' +
-        '<div class="p-media">' + (p.image ? '<img src="' + p.image + '" alt="' + p.name + '">' : '<div class="p-media-ph"><div></div><div></div></div>') + '</div>' +
+      return '<div class="proj' + (p.mark ? ' marked' : '') + '"' + (p.slug ? ' data-slug="' + p.slug + '" onclick="projOpen(event,this)"' : '') + '>' +
+        (p.mark ? '<div class="p-mark" aria-hidden="true" style="--mark:url(' + p.mark + ')"></div>' : '<div class="p-media">' + (p.image ? '<img src="' + p.image + '" alt="' + p.name + '">' : '<div class="p-media-ph"><div></div><div></div></div>') + '</div>') +
         '<div class="p-inner">' +
         '<div class="p-head"><span class="p-name">' + p.name + '</span></div>' +
         '<div class="p-desc">' + p.desc + '</div>' +
