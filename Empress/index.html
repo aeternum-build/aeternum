@@ -117,14 +117,9 @@
   .down svg { width: 28px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
 
-  .join { margin-top: 1.7rem; width: min(27rem, 100%); display: flex; gap: 0.4rem; padding: 0.35rem; }
-  .join:focus-within { border-color: rgba(29,24,20,0.45); }
-  .join input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: 0 1.1em; font-size: 1.15rem; }
-  .join input::placeholder { color: rgba(29,24,20,0.6); }
   .links { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(0.8rem, 4.4vw, 1.8rem); font-size: clamp(0.88rem, 4.2vw, 1.05rem); color: var(--mute); }
   .links a { text-decoration: none; padding: 0.55em 0; }
   @media (hover: hover) { .links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; } }
-  .hp { position: absolute; left: -9999px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   @media (min-width: 820px) {
@@ -137,7 +132,7 @@
     .hero .words { padding-bottom: 2svh; }
   }
   /* a short window (a phone on its side, a small laptop) */
-  @media (max-height: 620px) { h1 { font-size: clamp(2rem, min(15.5vw, 15vh), 6rem); } h2 { font-size: clamp(2rem, min(12vw, 13vh), 4.4rem); } .words .row, .join, .q { margin-top: 1rem; } .down { margin-top: 0.2rem; } .line, .a, .eg { margin-top: 0.7rem; } .links { margin-top: 0.6rem; } }
+  @media (max-height: 620px) { h1 { font-size: clamp(2rem, min(15.5vw, 15vh), 6rem); } h2 { font-size: clamp(2rem, min(12vw, 13vh), 4.4rem); } .words .row, .q { margin-top: 1rem; } .down { margin-top: 0.2rem; } .line, .a, .eg { margin-top: 0.7rem; } .links { margin-top: 0.6rem; } }
   @media (max-height: 450px) { body { font-size: 15px; } button.glass, a.glass { min-height: 44px; } h1 { font-size: 3.2rem; } h2 { font-size: 2.6rem; } .slogan, .slogan.talk { font-size: 1.05rem; margin-top: 0.5rem; line-height: 1.45; } .line, .a, .q { font-size: 1.05rem; } .four { font-size: 1.3rem; margin-top: 0.7rem; } .hero .words .row { margin-top: 0.7rem; } .what { margin-top: 0.2rem; } .down { height: 30px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
 </style>
@@ -162,7 +157,7 @@
 
   <section class="step scan"><div class="words side">
     <h2>Your face</h2>
-    <p class="line">One short scan. A hologram that looks like you, and never passes for you.</p>
+    <p class="line">One short scan. A hologram that looks like you, and serves as your digital avatar.</p>
   </div></section>
 
   <section class="step voice"><div class="words side r">
@@ -211,17 +206,9 @@
     <p class="line">Stop it learning, or have it forget, whenever you like.</p>
   </div></section>
 
-  <section class="step end" id="join"><div class="words">
+  <section class="step end"><div class="words">
     <h2>Coming soon</h2>
     <p class="line">to iPhone</p>
-    <form class="join glass" name="empress-waitlist" method="POST" data-netlify="true" netlify-honeypot="company" id="form" novalidate>
-      <input type="hidden" name="form-name" value="empress-waitlist">
-      <label class="hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
-      <label class="sr" for="email">Email</label>
-      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required>
-      <button class="glass ink" type="submit">Join</button>
-    </form>
-    <p class="note" id="status" aria-live="polite"></p>
     <div class="links">
       <a href="/Empress/investors/">Investors</a>
       <a href="/Empress/privacy/">Privacy</a>
@@ -694,28 +681,12 @@ start().catch((e) => { console.warn(e); document.body.classList.add('flat'); $('
   const f = () => { sy = scrollY; const w = where(); showWords(w); $('#still').style.opacity = w.i === CIRCLE || w.i === END ? 0 : 1; }; f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); });
 
 // ---------------------------------------------------------------------------
-// the title's colour bars, 0.6 seconds after it opens and every four to five after that
+// the title's colour bars, only when it is tapped, as in the app
 // ---------------------------------------------------------------------------
 if (!REDUCED) {
-  // only when it is tapped, as in the app: never by itself
   const title = $('#title'); title.addEventListener('click', () => { title.classList.remove('g'); void title.offsetWidth; title.classList.add('g'); setTimeout(() => title.classList.remove('g'), 340); });
 }
 $('#down').addEventListener('click', () => scrollTo({ top: STEPS[SCAN].offsetTop + VH * .1, behavior: REDUCED ? 'auto' : 'smooth' }));
-
-// ---------------------------------------------------------------------------
-// the waitlist: one field
-// ---------------------------------------------------------------------------
-$('#form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const f = e.target, status = $('#status');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) { status.textContent = 'That email looks unfinished.'; f.email.focus(); return; }
-  status.textContent = 'Saving your place.';
-  try {
-    const res = await fetch('/Empress/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
-    if (!res.ok) throw new Error(res.status);
-    status.textContent = 'You are on the list.'; f.reset();
-  } catch (err) { status.textContent = 'That did not go through. Please try again.'; }
-});
 </script>
 </body>
 </html>
