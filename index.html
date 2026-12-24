@@ -994,14 +994,14 @@
       corporate: [], developer: [],
       lifestyle: [
         { name: 'Empress', image: null,
-          desc: 'A body journal and a fitting room in one. Each month the Empress iPhone app scans you, and the scan becomes a realistic three dimensional figure you can view from any angle. A wardrobe follows, with garments simulated on your own body and fit predicted from your measurements.',
-          details: 'Current milestone: an accurate reconstruction of the head.\nCapture: the iPhone TrueDepth camera records depth and colour on the device itself.\nNext: the body, then the clothing that drapes over it.' },
+          desc: 'Your digital avatar on your iPhone. A holographic replica of you made of thousands of coloured pins, with your face, your expressions and your own voice. It sends messages for you, remembers what matters to you, and grows more like you over time. Coming soon to iPhone.',
+          links: [{ platform: 'site', url: '/Empress' }] },
       ],
       everyone: [], fun: [],
     },
   };
 
-  const DEVICE = { windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS', android: 'Android', web: 'Web', source: 'Source' };
+  const DEVICE = { windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS', android: 'Android', web: 'Web', source: 'Source', site: 'Visit Empress' };
   // every category's projects in one view, each card tagged with where it belongs.
   // a project carrying a rank rises to it; the unranked keep their shelf order
   const allProjects = (kind) => CATS.flatMap((c) => PROJECTS[kind][c.slug].map((p) => ({ ...p, cat: c })))
