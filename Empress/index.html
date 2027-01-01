@@ -520,7 +520,7 @@ async function start() {
   }
   upload(lily);
   if (lily.share < 1) whole.then((h) => { const old = lily.vao, bin = lily.bin; upload(h); lily.vao = h.vao; lily.bin = h.bin; lily.n = h.n; lily.share = 1; gl.deleteVertexArray(old); bin.forEach((x) => gl.deleteBuffer(x)); }).catch(() => {});
-  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=4').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
+  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=10').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
 
   // the viewer stands where the app's does, 29 cm from the nose (its PinLook.viewDistance), so her proportions are the app's
   const DIST = lily.noseZ + +(Q.get('d') || .29), TALL = .335;
