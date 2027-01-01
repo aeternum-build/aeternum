@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="/Empress/favicon.svg">
 <link rel="apple-touch-icon" href="/Empress/apple-touch-icon.png">
 <link rel="preload" href="/Empress/gruppo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/Empress/lily.pins?v=2" as="fetch" crossorigin>
+<link rel="preload" href="/Empress/lily.pins?v=11" as="fetch" crossorigin>
 <style>
   @font-face { font-family: 'Gruppo'; src: url('/Empress/gruppo.woff2') format('woff2'); font-display: block; }
   :root {
@@ -403,7 +403,7 @@ precision highp float;
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol; layout(location=3) in vec3 aMisc;
 layout(location=4) in vec2 aLogo; layout(location=5) in vec4 aRand;
 layout(location=6) in vec3 m0; layout(location=7) in vec3 m1; layout(location=8) in vec3 m2; layout(location=9) in vec3 m3; layout(location=10) in vec3 m4; layout(location=11) in vec3 m5;
-uniform float uTime, uTop, uDist, uFocal, uPin, uGrow, uDis, uLine, uLogoW, uMouth, uSwell, uOpacity, uCut, uThin, uDir;
+uniform float uBlink, uTime, uTop, uDist, uFocal, uPin, uGrow, uDis, uLine, uLogoW, uMouth, uSwell, uOpacity, uCut, uThin, uDir;
 uniform float uM[6]; uniform vec3 uTurn, uMid, uEyeL, uEyeR; uniform vec2 uGaze, uRes, uAt, uLogoAt;
 out vec3 vCol; out float vAlpha, vShade, vCert, vEdge, vScan;
 void main() {
@@ -449,6 +449,7 @@ void main() {
   vShade = unseen ? 1. : .62 + .38 * max(dot(n, normalize(vec3(-.3, .45, .85))), 0.);
   vEdge = 1. - clamp(face, 0., 1.); vCert = c;
   vCol = mix(vec3(.114, .094, .078), aCol, smoothstep(.05, .7, g));
+  if ((fl & 16) != 0) vCol = mix(vCol, vec3(.40, .29, .25), smoothstep(.3, .8, uBlink));   // as the lids close the eye takes their colour, so a shut eye reads shut
   float blink = unseen ? mix(.55, 1., step(.5, fract(sin(aRand.w * 11557. + floor(uTime * 2. + aRand.w * 7.)) * 43758.5))) * .7 : 1.;
   float there = mix(1., blink * mix(.6, 1., c) * smoothstep(uTop - .335 + uCut, uTop - .245 + uCut, body.y) * (1. - .25 * loose), smoothstep(.0, .5, g));
   // a pin is there or it is not, by its own chance: half see-through pins stacked into grey bands on the paper
@@ -491,7 +492,7 @@ async function start() {
   cv.addEventListener('webglcontextlost', (e) => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
   if (!gl || !window.DecompressionStream) throw new Error('no webgl2');
   // all of her if she is here within a moment of her first third; otherwise that third, in larger pins, until the rest comes
-  const whole = loadPins('/Empress/lily.pins?v=2', (h) => third(h)); let third; const some = new Promise((ok) => { third = ok; }).then((h) => Q.has('t') ? whole : new Promise((ok) => setTimeout(ok, 500, h)));
+  const whole = loadPins('/Empress/lily.pins?v=11', (h) => third(h)); let third; const some = new Promise((ok) => { third = ok; }).then((h) => Q.has('t') ? whole : new Promise((ok) => setTimeout(ok, 500, h)));
   const [lily, dots] = await Promise.all([Promise.race([whole, some]), logoPoints()]);
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
@@ -520,7 +521,7 @@ async function start() {
   }
   upload(lily);
   if (lily.share < 1) whole.then((h) => { const old = lily.vao, bin = lily.bin; upload(h); lily.vao = h.vao; lily.bin = h.bin; lily.n = h.n; lily.share = 1; gl.deleteVertexArray(old); bin.forEach((x) => gl.deleteBuffer(x)); }).catch(() => {});
-  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=10').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
+  let lee = null; const fetchLee = () => { fetchLee.done = true; loadPins('/Empress/lee.pins?v=19').then((h) => { lee = upload(h); lee.at = performance.now(); }).catch(() => {}); };
 
   // the viewer stands where the app's does, 29 cm from the nose (its PinLook.viewDistance), so her proportions are the app's
   const DIST = lily.noseZ + +(Q.get('d') || .29), TALL = .335;
@@ -550,7 +551,7 @@ async function start() {
     u1('uLogoW', logoW() * PR); u2('uRes', cv.width, cv.height); u1('uFlat', s.flat);
     gl.uniform3f(U('uTurn'), s.yaw, s.pitch, s.roll); u2('uGaze', s.gx, s.gy);
     const f = s.face, z = h.poses; gl.uniform1fv(U('uM'), [f.smile * z[0], f.blink * z[1], f.open * z[2], f.round * z[3], f.browUp * z[4], f.browDown * z[5]]);
-    u1('uMouth', f.open); u1('uOpacity', s.op); u1('uCut', s.cut); u1('uThin', h === lily ? s.thin : 1); u1('uLight', s.light); u1('uTime', now); u1('uSwell', 1 / Math.sqrt(share * h.share));
+    u1('uMouth', f.open); u1('uBlink', f.blink); u1('uOpacity', s.op); u1('uCut', s.cut); u1('uThin', h === lily ? s.thin : 1); u1('uLight', s.light); u1('uTime', now); u1('uSwell', 1 / Math.sqrt(share * h.share));
     gl.drawArrays(gl.POINTS, 0, h.n * share | 0);
   }
 
