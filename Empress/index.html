@@ -173,7 +173,7 @@
 
   <section class="step ask"><div class="words side r">
     <h2>Your life</h2>
-    <p class="line">Tell it your plans. Your avatar helps you keep track of your week via reminders.</p>
+    <p class="line">Tell it your plans and questions. Your avatar helps you keep track of your week via reminders.</p>
     <p class="q glass" id="q"></p>
     <p class="a" id="a"></p>
   </div></section>
@@ -311,7 +311,7 @@ function showWords(w) {
 const turn = (h, n) => { const f = h * n % 1, k = Math.floor(h * n); return (k ? smooth(0, .14, f) : 1) * (k < n - 1 ? 1 - smooth(.88, 1, f) : 1); };
 const put = (el, text, o) => { if (el.textContent !== text) el.textContent = text; el.style.opacity = o.toFixed(3); };
 const DAYS_SAID = ['You liked the corner table.', 'Long walk. Good coffee.', 'Call Mum at six.', 'Sam says hello.'];
-const ASKED = [['What have I got on Friday?', 'Dentist at ten. You were dreading it.'], ['How long do I roast a chicken?', 'About an hour and a half.'], ['Another word for tired?', 'Weary. Or just say knackered.']];
+const ASKED = [['What have I got on Friday?', 'Dentist at ten. You were dreading it.'], ['Remind me to book dinner.', 'Done. I\'ll nudge you at noon.'], ['Who talked to you today?', 'Mum. She asked about Sunday.']];
 let asking = 0, answered = -1, answerAt = -9, tapped = false;
 const fours = $$('#four li'); let fourth = 0;
 
