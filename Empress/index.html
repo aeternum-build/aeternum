@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Empress. A bit of you.</title>
-<meta name="description" content="Your hologram, in your own voice, for the people you trust. Coming soon to iPhone.">
+<meta name="description" content="A new way to be there for friends and family: a digital avatar with your appearance and voice. Coming soon to iPhone.">
 <meta name="theme-color" content="#f4f1ea">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aeternum.build/Empress/">
 <meta property="og:title" content="Empress">
-<meta property="og:description" content="Your hologram, in your own voice, for the people you trust.">
+<meta property="og:description" content="A new way to be there for friends and family: a digital avatar with your appearance and voice.">
 <meta property="og:image" content="https://aeternum.build/Empress/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/Empress/favicon.svg">
@@ -75,6 +75,7 @@
   h2 { font-weight: 400; font-size: min(8.9vw, 6.4rem); line-height: 1; letter-spacing: 0.03em; }
   .line { margin-top: 1.1rem; font-size: clamp(1.2rem, 5vw, 1.55rem); line-height: 1.35; color: var(--mute); max-width: 24em; text-wrap: balance; }
   .slogan { margin-top: 1rem; font-size: clamp(1.25rem, 5.2vw, 1.75rem); letter-spacing: 0.14em; color: var(--mute); min-height: 1.45em; }
+  .slogan:not(.talk) { color: var(--ink); -webkit-text-stroke: 0.045em currentColor; }   /* bold: Gruppo has one weight, so its strokes are thickened */
   .what { margin-top: 0.7rem; }
   .words .row { margin-top: 1.7rem; justify-content: center; }
 
@@ -147,7 +148,7 @@
   <section class="step hero" id="top"><div class="words">
     <h1 data-text="Empress" id="title">Empress</h1>
     <p class="slogan" id="slogan" aria-live="off">A bit of you</p>
-    <p class="line what">Your hologram, in your own voice, for the people you trust.</p>
+    <p class="line what">A new way to be there for friends and family: a digital avatar with your appearance and voice.</p>
     <div class="row">
       <button class="glass" id="meet" type="button">Meet Lily</button>
 
@@ -157,12 +158,12 @@
 
   <section class="step scan"><div class="words side">
     <h2>Your face</h2>
-    <p class="line">One short scan. A hologram that looks like you, and serves as your digital avatar.</p>
+    <p class="line">After one short scan on your iPhone, your avatar is produced.</p>
   </div></section>
 
   <section class="step voice"><div class="words side r">
     <h2>Your voice</h2>
-    <p class="line">Developed and refined over time.</p>
+    <p class="line">Your voice is learned from a minute of reading, then mapped to your avatar.</p>
   </div></section>
 
   <section class="step ways"><div class="words side">
@@ -172,14 +173,14 @@
 
   <section class="step ask"><div class="words side r">
     <h2>Your life</h2>
-    <p class="line">Share your schedule. Your avatar keeps you and your connections in step.</p>
+    <p class="line">Tell it your plans. Your avatar helps you keep track of your week via reminders.</p>
     <p class="q glass" id="q"></p>
     <p class="a" id="a"></p>
   </div></section>
 
   <section class="step say"><div class="words side">
     <h2>Your communication</h2>
-    <p class="line">Say who and what. A video/message from you is ready to send.</p>
+    <p class="line">Your avatar can prepare video messages to friends and family in your tone of choice, ready for you to send.</p>
     <div class="row" id="tones" role="group" aria-label="Tone">
       <button class="glass" type="button" aria-pressed="false">Calm</button>
       <button class="glass" type="button" aria-pressed="false">Happy</button>
@@ -196,7 +197,7 @@
 
   <section class="step circle"><div class="words">
     <h2>Your circle</h2>
-    <p class="line">Your connections can talk to your avatar when you are away, maintaining your privacy while keeping your friends in the loop.</p>
+    <p class="line">Your selected connections can communicate with your avatar, allowing it to report back and keep you in the loop.</p>
   </div></section>
 
   <section class="step call"><div class="words side r">
